@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>04 - CAD Layers & Blocks | Rasterex Viewer SDK</title>
+  </head>
+  <body>
+    <div class="app-shell sidebar-visible">
+      <!-- Combined Header & Toolbar (Compact AutoCAD/Bluebeam Design) -->
+      <header class="app-header">
+        <!-- Left: Branding & Toggle Button -->
+        <div class="brand-section">
+          <button type="button" id="sidebar-toggle" class="ribbon-btn toggle-btn" aria-label="Toggle Side Panel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+          </button>
+          
+          <div class="logo-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          </div>
+          <div class="brand-info">
+            <h1>Rasterex Web Viewer</h1>
+            <p>04 - CAD Layers & Blocks</p>
+          </div>
+        </div>
+
+        <!-- Center: Inline URL Input Control -->
+        <div class="header-center">
+          <div class="ribbon-input-group">
+            <div class="url-input-container">
+              <div class="input-prefix-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              </div>
+              <input type="url" id="doc-url" class="ribbon-text-input" placeholder="Enter remote DXF/DWG URL..." value="https://raw.githubusercontent.com/jscad/sample-files/master/dxf/dxf-parser/floorplan.dxf" />
+            </div>
+            <button type="button" id="btn-open-url" class="btn ribbon-action-btn" aria-label="Open URL">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: SDK Info Only -->
+        <div class="header-right">
+          <div class="sdk-badge">SDK v1.0.0</div>
+        </div>
+      </header>
+
+      <!-- AutoCAD Style Workspace ribbon (Top) -->
+      <section class="ribbon-bar">
+        <div class="tool-group">
+          <span class="group-label">CAD Controls</span>
+          <div class="tool-buttons">
+            <button type="button" id="btn-layers-refresh" class="ribbon-btn" title="Reload Layers & Blocks metadata">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              <span>Refresh CAD Data</span>
+            </button>
+          </div>
+        </div>
+        <div class="ribbon-spacer"></div>
+        <div class="tool-group">
+          <span class="group-label">Loaded CAD Info</span>
+          <div id="cad-info-badge" class="sdk-badge" style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2); color: #60a5fa;">Vector Mode</div>
+        </div>
+      </section>
+
+      <!-- Main Body -->
+      <div class="app-body">
+        <!-- Backdrop overlay for mobile drawer -->
+        <div class="sidebar-overlay-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Sidebar Controls -->
+        <aside class="sidebar" id="app-sidebar">
+          
+          <!-- tab switcher header -->
+          <div class="tab-switcher">
+            <button type="button" id="tab-btn-layers" class="tab-btn active">Layers</button>
+            <button type="button" id="tab-btn-blocks" class="tab-btn">Blocks</button>
+          </div>
+
+          <!-- TAB Panel 1: Layers list -->
+          <div class="tab-panel active" id="layers-panel">
+            <div class="sidebar-section">
+              <div class="search-row">
+                <input type="text" id="layers-search" class="form-input" placeholder="Search layers..." />
+              </div>
+              <div class="list-controls">
+                <label class="toggle-all-label">
+                  <input type="checkbox" id="toggle-all-layers" checked />
+                  <span>Toggle All Layers</span>
+                </label>
+              </div>
+              <div class="scroll-list-container" id="layers-list">
+                <div class="empty-state-text">No document loaded. Load a CAD file to view layers.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB Panel 2: Blocks list -->
+          <div class="tab-panel" id="blocks-panel">
+            <div class="sidebar-section">
+              <div class="search-row">
+                <input type="text" id="blocks-search" class="form-input" placeholder="Search blocks..." />
+              </div>
+              <div class="scroll-list-container" id="blocks-list">
+                <div class="empty-state-text">No document loaded. Load a CAD file to view blocks.</div>
+              </div>
+            </div>
+            
+            <!-- Selected Block Details Expandable Card -->
+            <div class="sidebar-section" id="block-details-section" style="display: none;">
+              <h2>Selected Block Details</h2>
+              <div class="details-card">
+                <div class="details-row">
+                  <span class="detail-label">Name:</span>
+                  <span class="detail-value badge" id="detail-block-name">N/A</span>
+                </div>
+                <div class="details-row">
+                  <span class="detail-label">Index:</span>
+                  <span class="detail-value monospace" id="detail-block-index">N/A</span>
+                </div>
+                
+                <!-- Attribute Sheet -->
+                <div class="attributes-sheet">
+                  <h3>Block Attributes</h3>
+                  <div class="attributes-table" id="block-attributes-list">
+                    <!-- Attributes loaded lazily here -->
+                  </div>
+                </div>
+
+                <!-- Bounds Details -->
+                <div class="attributes-sheet">
+                  <h3>Reference Bounds</h3>
+                  <div class="attributes-table" id="block-bounds-list">
+                    <!-- Bounds loaded lazily here -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Presets -->
+          <div class="sidebar-section border-top-divider">
+            <h2>Blueprint Presets</h2>
+            <div class="preset-grid">
+              <div class="preset-card" id="preset-dxf-1">
+                <div class="preset-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <div class="preset-info">
+                  <span class="preset-name">Floorplan DXF</span>
+                  <span class="preset-meta">Standard CAD Floorplan</span>
+                </div>
+              </div>
+              <div class="preset-card" id="preset-dxf-2">
+                <div class="preset-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <div class="preset-info">
+                  <span class="preset-name">Splines DXF</span>
+                  <span class="preset-meta">Complex Curves CAD Draw</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- Viewer Viewport -->
+        <main class="viewer-viewport">
+          <!-- Fallback Spinner (hidden when ready) -->
+          <div class="iframe-fallback-spinner" id="loading-spinner">
+            <div class="spinner"></div>
+            <p>Initializing Rasterex Engine...</p>
+          </div>
+          <!-- Document Load Spinner -->
+          <div class="iframe-fallback-spinner" id="doc-loading-spinner" style="display: none; opacity: 0; background: rgba(8, 12, 20, 0.6); backdrop-filter: blur(6px); width: 100%; height: 100%; transition: opacity 0.2s ease-in-out;">
+            <div class="spinner"></div>
+            <p id="doc-loading-text">Loading blueprint files...</p>
+          </div>
+          <!-- Target container for iframe -->
+          <div id="rx-viewer" class="rx-viewer-container"></div>
+        </main>
+      </div>
+
+      <!-- Footer Logs -->
+      <footer class="app-footer">
+        <div class="status-badge">
+          <div class="status-indicator" id="status-indicator"></div>
+          <span id="status-text">Disconnected</span>
+        </div>
+        <div class="console-log" id="log-text">Waiting for connection...</div>
+      </footer>
+    </div>
+
+    <!-- Script Entrypoint -->
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02 - Annotations & Styling | Rasterex Viewer SDK</title>
+  </head>
+  <body>
+    <div class="app-shell sidebar-visible">
+      <!-- Combined Header & Toolbar (Compact AutoCAD/Bluebeam Design) -->
+      <header class="app-header">
+        <!-- Left: Branding & Toggle Button -->
+        <div class="brand-section">
+          <button type="button" id="sidebar-toggle" class="ribbon-btn toggle-btn" aria-label="Toggle Side Panel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+          </button>
+          
+          <div class="logo-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          </div>
+          <div class="brand-info">
+            <h1>Rasterex Web Viewer</h1>
+            <p>02 - Annotations & Styling</p>
+          </div>
+        </div>
+
+        <!-- Center: Inline URL Input Control -->
+        <div class="header-center">
+          <div class="ribbon-input-group">
+            <div class="url-input-container">
+              <div class="input-prefix-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              </div>
+              <input type="url" id="doc-url" class="ribbon-text-input" placeholder="Enter remote document URL (PDF/CAD)..." value="https://pdfobject.com/pdf/sample.pdf" />
+            </div>
+            <button type="button" id="btn-open-url" class="btn ribbon-action-btn" aria-label="Open URL">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: SDK Info Only -->
+        <div class="header-right">
+          <div class="sdk-badge">SDK v1.0.0</div>
+        </div>
+      </header>
+
+      <!-- Engineering Ribbon Toolbar (Top) -->
+      <section class="ribbon-bar">
+        <!-- Drawing Tools -->
+        <div class="tool-group">
+          <span class="group-label">Tools</span>
+          <div class="tool-buttons">
+            <button type="button" id="btn-tool-select" class="ribbon-btn tool-btn active" title="Select / Pan">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
+              <span>Select</span>
+            </button>
+
+            <button type="button" id="btn-tool-rect" class="ribbon-btn tool-btn" title="Rectangle Shape">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+              <span>Rectangle</span>
+            </button>
+            <button type="button" id="btn-tool-arrow" class="ribbon-btn tool-btn" title="Arrow Pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"></line><polyline points="12 5 19 5 19 12"></polyline></svg>
+              <span>Arrow</span>
+            </button>
+            <button type="button" id="btn-tool-text" class="ribbon-btn tool-btn" title="Text Box">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+              <span>Text</span>
+            </button>
+            <button type="button" id="btn-tool-erase" class="ribbon-btn tool-btn" title="Eraser Mode">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-1-1-1-3 0-4l9-9c1-1 3-1 4 0l4 4c1 1 1 3 0 4L13 20"></path><line x1="12" y1="11" x2="17" y2="16"></line></svg>
+              <span>Erase</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ribbon-spacer"></div>
+
+        <!-- Markup Persistence -->
+        <div class="tool-group">
+          <span class="group-label">Persistence</span>
+          <div class="persistence-controls">
+            <label class="auto-save-switch" title="Auto-Save after every creation">
+              <input type="checkbox" id="toggle-auto-save" />
+              <span class="switch-slider"></span>
+              <span class="switch-label">Auto-Save</span>
+            </label>
+            <button type="button" id="btn-save-markups" class="btn ribbon-action-btn-large" title="Save markup modifications">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              <span>Save Markups</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Body -->
+      <div class="app-body">
+        <!-- Backdrop overlay for mobile drawer -->
+        <div class="sidebar-overlay-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Sidebar Controls -->
+        <aside class="sidebar" id="app-sidebar">
+          
+          <!-- Section 1: Annotation Styling Properties -->
+          <div class="sidebar-section" id="properties-section">
+            <h2>Active Styling</h2>
+            <div class="properties-card">
+              <!-- Color picker row -->
+              <div class="property-row">
+                <span class="prop-label">Color:</span>
+                <div class="color-picker-grid">
+                  <button type="button" class="color-dot active" data-color="#ff0000" style="background-color: #ff0000;" title="Red"></button>
+                  <button type="button" class="color-dot" data-color="#3b82f6" style="background-color: #3b82f6;" title="Blue"></button>
+                  <button type="button" class="color-dot" data-color="#22b14c" style="background-color: #22b14c;" title="Green"></button>
+                  <button type="button" class="color-dot" data-color="#eab308" style="background-color: #eab308;" title="Yellow"></button>
+                  <button type="button" class="color-dot" data-color="#000000" style="background-color: #000000;" title="Black"></button>
+                  <input type="color" id="color-picker-custom" class="color-input-custom" value="#ff0000" title="Custom Hex Color" />
+                </div>
+              </div>
+
+              <!-- Line width slider -->
+              <div class="property-row">
+                <div class="slider-header">
+                  <span class="prop-label">Line Width:</span>
+                  <span class="slider-value" id="val-line-width">3px</span>
+                </div>
+                <input type="range" id="slider-line-width" min="1" max="15" value="3" class="property-slider" />
+              </div>
+
+              <!-- Opacity slider -->
+              <div class="property-row">
+                <div class="slider-header">
+                  <span class="prop-label">Opacity:</span>
+                  <span class="slider-value" id="val-opacity">100%</span>
+                </div>
+                <input type="range" id="slider-opacity" min="10" max="100" value="100" class="property-slider" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Selected Annotation Details -->
+          <div class="sidebar-section" id="details-section" style="display: none;">
+            <h2>Selection Info</h2>
+            <div class="details-card">
+              <div class="details-row">
+                <span class="detail-label">Type:</span>
+                <span class="detail-value badge" id="detail-type">N/A</span>
+              </div>
+              <div class="details-row">
+                <span class="detail-label">GUID:</span>
+                <span class="detail-value monospace" id="detail-guid">N/A</span>
+              </div>
+              <div class="details-row">
+                <span class="detail-label">Author:</span>
+                <span class="detail-value" id="detail-author">N/A</span>
+              </div>
+              <div class="details-row">
+                <span class="detail-label">Date:</span>
+                <span class="detail-value" id="detail-date">N/A</span>
+              </div>
+              <button type="button" id="btn-delete-selected" class="btn btn-danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                Delete Selected
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 3: Document Presets -->
+          <div class="sidebar-section">
+            <h2>Document Presets</h2>
+            <div class="preset-grid">
+              <div class="preset-card" id="preset-pdf-1">
+                <div class="preset-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <div class="preset-info">
+                  <span class="preset-name">Sample PDF 1</span>
+                  <span class="preset-meta">Standard PDF Document</span>
+                </div>
+              </div>
+              <div class="preset-card" id="preset-pdf-2">
+                <div class="preset-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <div class="preset-info">
+                  <span class="preset-name">Sample PDF 2</span>
+                  <span class="preset-meta">Alternative PDF Document</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+        <!-- Viewer Viewport -->
+        <main class="viewer-viewport">
+          <!-- Fallback Spinner (hidden when ready) -->
+          <div class="iframe-fallback-spinner" id="loading-spinner">
+            <div class="spinner"></div>
+            <p>Initializing Rasterex Engine...</p>
+          </div>
+          <!-- Document Load Spinner (shown during file loads) -->
+          <div class="iframe-fallback-spinner" id="doc-loading-spinner" style="display: none; opacity: 0; background: rgba(8, 12, 20, 0.6); backdrop-filter: blur(6px); width: 100%; height: 100%; transition: opacity 0.2s ease-in-out;">
+            <div class="spinner"></div>
+            <p id="doc-loading-text">Loading document files...</p>
+          </div>
+          <!-- Target container for iframe -->
+          <div id="rx-viewer" class="rx-viewer-container"></div>
+        </main>
+      </div>
+
+      <!-- Footer Logs -->
+      <footer class="app-footer">
+        <div class="status-badge">
+          <div class="status-indicator" id="status-indicator"></div>
+          <span id="status-text">Disconnected</span>
+        </div>
+        <div class="console-log" id="log-text">Waiting for connection...</div>
+      </footer>
+    </div>
+
+    <!-- Script Entrypoint -->
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

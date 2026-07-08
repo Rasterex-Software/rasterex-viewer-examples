@@ -1,0 +1,32 @@
+# Dependencies and build output at root or inside examples
+node_modules/
+dist/
+examples/**/node_modules/
+examples/**/dist/
+examples/**/.vite/
+examples/**/*.tsbuildinfo
+
+.agents/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and local config
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# TypeScript/Vite cache
+*.tsbuildinfo
+.vite/
+PLAN.md

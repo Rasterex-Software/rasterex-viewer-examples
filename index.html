@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rasterex SDK Examples Portal</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="portal-container">
+      
+      <!-- Top Branding header -->
+      <header class="portal-header">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          </div>
+          <div class="logo-text">
+            <h1>RASTEREX</h1>
+            <span>WEB VIEWER DEVELOPER SDK</span>
+          </div>
+        </div>
+        <div class="header-badge">EXAMPLES PORTAL v1.0.0</div>
+      </header>
+
+      <!-- Main Banner Intro -->
+      <section class="banner-section">
+        <h2>Developer Examples Portal</h2>
+        <p>A curated collection of Vanilla TypeScript walk-through workflow projects demonstrating connection handshakes, CAD/PDF layers, measurements calibration, comparison overlays, and interactive annotations details.</p>
+      </section>
+
+      <!-- Projects Grid Layout -->
+      <main class="projects-grid">
+        
+        <!-- Project 01 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">01</div>
+            <div class="project-badge">Core SDK</div>
+          </div>
+          <div class="card-body">
+            <h3>Basic Document Loading</h3>
+            <p>Mount the viewer iframe, complete compatibility ready-handshake, and load blueprints via remote URLs or local file uploads.</p>
+            <div class="features-list">
+              <span>Iframe Mounting</span>
+              <span>Handshake Check</span>
+              <span>URL Loading</span>
+              <span>Local File Upload</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/01-basic-document-loading/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 02 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">02</div>
+            <div class="project-badge">Styling</div>
+          </div>
+          <div class="card-body">
+            <h3>Annotations & Styling</h3>
+            <p>Insert basic drawing tools (Note, Rectangle, Arrow), capture creation/selection events, and modify stroke color, thickness, and opacities.</p>
+            <div class="features-list">
+              <span>Rectangle / Note Tools</span>
+              <span>Selected Queries</span>
+              <span>Custom Color Presets</span>
+              <span>Auto-Saving</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/02-annotations-and-styling/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 03 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">03</div>
+            <div class="project-badge">Math</div>
+          </div>
+          <div class="card-body">
+            <h3>Measurement Calibration</h3>
+            <p>Draw a custom reference length to calibrate drawings, register custom ratios, and calculate metric or imperial viewport measurements.</p>
+            <div class="features-list">
+              <span>Calibration Triggers</span>
+              <span>Ratios Calculator</span>
+              <span>Presets Library</span>
+              <span>Imperial Split-Fields</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/03-measurement-calibration/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 04 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">04</div>
+            <div class="project-badge">CAD Tree</div>
+          </div>
+          <div class="card-body">
+            <h3>CAD Layers & Blocks</h3>
+            <p>Navigate CAD drawings structure tree, toggle layer visibility, search layers, and lazily load DWG block attributes inspector.</p>
+            <div class="features-list">
+              <span>Vector Layers Tree</span>
+              <span>Layers Search</span>
+              <span>DWG Block Inspections</span>
+              <span>Attributes Laziness</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/04-cad-layers-and-blocks/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 05 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">05</div>
+            <div class="project-badge">Compares</div>
+          </div>
+          <div class="card-body">
+            <h3>Overlay Compare & Align</h3>
+            <p>Perform comparisons of two blueprint revisions using Visual Overlay, custom colors, DPI setups, and alignment correction matrix.</p>
+            <div class="features-list">
+              <span>Visual Overlay</span>
+              <span>Overlay Adjustments</span>
+              <span>DPI Configuration</span>
+              <span>Matrix Alignments</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/05-compare-and-align/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 06 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">06</div>
+            <div class="project-badge">Advanced</div>
+          </div>
+          <div class="card-body">
+            <h3>Annotations Management</h3>
+            <p>Access full annotations details list, toggle hide/show visibilities, delete annotations programmatically, and manage custom styling.</p>
+            <div class="features-list">
+              <span>Interactive List</span>
+              <span>Visibilities Toggles</span>
+              <span>Single/Bulk Deletes</span>
+              <span>Properties Overrides</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/06-annotations-management/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 07 -->
+        <article class="project-card">
+          <div class="card-header">
+            <div class="project-num">07</div>
+            <div class="project-badge">Styling</div>
+          </div>
+          <div class="card-body">
+            <h3>Styling & Overrides</h3>
+            <p>Customize global default styles for future markups and apply real-time overrides for selected annotations (locked, opacity, text).</p>
+            <div class="features-list">
+              <span>Global Appearance</span>
+              <span>Markup Properties</span>
+              <span>Style Overrides</span>
+              <span>Text/Lock Controls</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <a href="./examples/vanilla-typescript/07-styling-and-properties/" class="btn-launch">
+              <span>Launch Project</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </article>
+
+      </main>
+
+      <!-- Portal Footer Links -->
+      <footer class="portal-footer">
+        <p>Built for the `@rasterex/viewer` SDK integration. Reference details are documented on <a href="https://documentation.rasterex.com" target="_blank" rel="noopener noreferrer">Rasterex Documentation</a>.</p>
+      </footer>
+
+    </div>
+  </body>
+</html>
