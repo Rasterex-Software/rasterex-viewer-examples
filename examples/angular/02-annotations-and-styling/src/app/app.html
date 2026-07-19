@@ -1,0 +1,399 @@
+<div class="app-shell" [class.sidebar-visible]="isSidebarVisible()">
+  <!-- Side Panel Overlay Backdrop (Mobile) -->
+  <div class="sidebar-overlay-backdrop" (click)="toggleSidebar()"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <button
+        type="button"
+        class="ribbon-btn toggle-btn"
+        (click)="toggleSidebar()"
+        aria-label="Toggle Side Panel"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+      
+      <div class="logo-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1>Rasterex Web Viewer</h1>
+        <p>02 - Annotations & Styling (Angular)</p>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="ribbon-input-group">
+        <div class="url-input-container">
+          <div class="input-prefix-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+          </div>
+          <input
+            type="url"
+            class="ribbon-text-input"
+            placeholder="Enter remote document URL..."
+            [value]="inputUrl()"
+            (input)="onUrlInput($any($event.target).value)"
+            (keydown.enter)="handleOpenUrl()"
+            [disabled]="isButtonsDisabled()"
+          />
+        </div>
+        <button
+          type="button"
+          class="btn ribbon-btn ribbon-action-btn"
+          (click)="handleOpenUrl()"
+          [disabled]="isButtonsDisabled()"
+          aria-label="Open URL"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="sdk-badge">SDK v1.0.0</div>
+    </div>
+  </header>
+
+  <!-- Ribbon Toolbar (Top) -->
+  <section class="ribbon-bar">
+    <div class="tool-group">
+      <span class="group-label">Navigation</span>
+      <div class="tool-buttons">
+        <button
+          type="button"
+          class="ribbon-btn"
+          [class.active]="activeTool() === 'select'"
+          (click)="setTool('select')"
+          [disabled]="isButtonsDisabled()"
+          title="Pointer Select Mode"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6"></path>
+            <path d="M9 21H3v-6"></path>
+            <path d="M21 3l-7 7"></path>
+            <path d="M3 21l7-7"></path>
+          </svg>
+          <span>Select</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <span class="group-label">Markup shapes</span>
+      <div class="tool-buttons">
+        <button
+          type="button"
+          class="ribbon-btn"
+          [class.active]="activeTool() === 'rect'"
+          (click)="setTool('rect')"
+          [disabled]="isButtonsDisabled()"
+          title="Draw Rectangle"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          </svg>
+          <span>Rectangle</span>
+        </button>
+
+        <button
+          type="button"
+          class="ribbon-btn"
+          [class.active]="activeTool() === 'arrow'"
+          (click)="setTool('arrow')"
+          [disabled]="isButtonsDisabled()"
+          title="Draw Arrow Line"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+          <span>Arrow</span>
+        </button>
+
+        <button
+          type="button"
+          class="ribbon-btn"
+          [class.active]="activeTool() === 'text'"
+          (click)="setTool('text')"
+          [disabled]="isButtonsDisabled()"
+          title="Insert Textbox"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+            <line x1="9" y1="20" x2="15" y2="20"></line>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          <span>Text</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <span class="group-label">Erase</span>
+      <div class="tool-buttons">
+        <button
+          type="button"
+          class="ribbon-btn"
+          [class.active]="activeTool() === 'erase'"
+          (click)="setTool('erase')"
+          [disabled]="isButtonsDisabled()"
+          title="Click markup to erase"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 20H4"></path>
+            <path d="M20 20H4L12 12M20 20H4L14 4h4l2 4-8 8"></path>
+          </svg>
+          <span>Eraser</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ribbon-spacer"></div>
+
+    <div class="tool-group">
+      <span class="group-label">Persistence</span>
+      <div class="tool-buttons">
+        <button
+          type="button"
+          class="ribbon-btn"
+          (click)="handleSaveMarkups()"
+          [disabled]="isButtonsDisabled()"
+          title="Commit markups to document"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span>Save Markups</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace Layout -->
+  <div class="app-body">
+    <aside class="sidebar">
+      <!-- Styling Customizer Properties Section -->
+      <div class="sidebar-section">
+        <h2>{{ selectedGuid() ? 'Selected Styling Override' : 'Default Drawing Style' }}</h2>
+        
+        <!-- Stroke color preset dots -->
+        <div class="form-row">
+          <span class="form-label" style="margin-bottom: 6px;">Stroke Color:</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            @for (c of colorPresets; track c) {
+              <button
+                type="button"
+                class="color-dot"
+                [class.active]="strokeColor().toLowerCase() === c.toLowerCase()"
+                [style.backgroundColor]="c"
+                (click)="handleColorChange(c)"
+              ></button>
+            }
+            <input
+              type="color"
+              class="color-dot"
+              [class.active]="isCustomColorActive()"
+              [value]="strokeColor()"
+              (input)="handleColorChange($any($event.target).value)"
+              style="background: transparent; border: none; width: 24px; height: 24px; cursor: pointer; padding: 0;"
+            />
+          </div>
+        </div>
+
+        <!-- Thickness Slider -->
+        <div class="form-row" style="margin-top: 14px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span class="form-label">Line Thickness:</span>
+            <span class="monospace" style="font-size: 0.78rem; color: #58d67c;">{{ lineWidth() }}px</span>
+          </div>
+          <input
+            type="range"
+            class="slider-input"
+            min="1"
+            max="15"
+            [value]="lineWidth()"
+            (input)="handleLineWidthChange($any($event.target).value)"
+          />
+        </div>
+
+        <!-- Opacity Slider -->
+        <div class="form-row" style="margin-top: 14px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span class="form-label">Stroke Opacity:</span>
+            <span class="monospace" style="font-size: 0.78rem; color: #58d67c;">{{ opacity() }}%</span>
+          </div>
+          <input
+            type="range"
+            class="slider-input"
+            min="10"
+            max="100"
+            [value]="opacity()"
+            (input)="handleOpacityChange($any($event.target).value)"
+          />
+        </div>
+
+        <!-- Auto save setting toggle -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--border-color);">
+          <span class="form-label" style="letter-spacing: 0.2px;">Enable Auto-Save</span>
+          <label class="switch-toggle">
+            <input
+              type="checkbox"
+              [checked]="isAutoSave()"
+              (change)="isAutoSave.set($any($event.target).checked)"
+            />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Properties details panel overlay -->
+      @if (selectedGuid()) {
+        <div class="sidebar-section border-top-divider">
+          <h2>Inspected Markup Details</h2>
+          <div class="scale-details">
+            <div class="scale-detail-row">
+              <span>Type:</span>
+              <span style="color: #60a5fa; font-weight: 700;">{{ selectedType() }}</span>
+            </div>
+            <div class="scale-detail-row">
+              <span>Author:</span>
+              <span>{{ selectedAuthor() }}</span>
+            </div>
+            <div class="scale-detail-row">
+              <span>Created At:</span>
+              <span>{{ selectedDate() }}</span>
+            </div>
+            <div class="scale-detail-row" style="word-break: break-all;">
+              <span>GUID:</span>
+              <span class="monospace" style="font-size: 0.65rem;">{{ selectedGuid() }}</span>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="handleDeleteSelected()"
+              style="margin-top: 10px; width: 100%; height: 30px; font-size: 0.75rem; padding: 0;"
+            >
+              Delete Selected
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Blueprint presets section -->
+      <div class="sidebar-section border-top-divider">
+        <h2>Blueprint Presets</h2>
+        <div class="preset-grid">
+          <div
+            class="preset-card"
+            (click)="handlePresetClick(DEFAULT_PDF_1_PRESET, 'sample.pdf', 'preset_sample_pdf_1')"
+            [style.pointerEvents]="isButtonsDisabled() ? 'none' : 'auto'"
+          >
+            <div class="preset-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+            <span>Sample PDF 1</span>
+          </div>
+
+          <div
+            class="preset-card"
+            (click)="handlePresetClick(DEFAULT_PDF_2_PRESET, 'sample-local-pdf.pdf', 'preset_sample_pdf_2')"
+            [style.pointerEvents]="isButtonsDisabled() ? 'none' : 'auto'"
+          >
+            <div class="preset-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+            <span>Sample PDF 2</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Viewport container -->
+    <main class="viewer-viewport" (click)="closeSidebar()">
+      <!-- Drawing active notification banner -->
+      <div class="calibration-active-banner" [class.visible]="activeTool() !== 'select' && activeTool() !== 'erase'">
+        <div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div>
+        <span>Drawing Mode: Drag on viewport or click to place markup. Press Esc to end.</span>
+      </div>
+
+      <div class="viewport-card">
+        <!-- Handshake spinner loader -->
+        @if (isHandshakeLoading()) {
+          <div class="loading-overlay">
+            <div class="spinner-container">
+              <div class="spinner-ring"></div>
+              <div class="spinner-core"></div>
+            </div>
+            <p>Initializing Rasterex Engine...</p>
+          </div>
+        }
+
+        <!-- Document loader overlay spinner -->
+        @if (isDocLoading()) {
+          <div class="loading-overlay" style="background: rgba(8, 12, 20, 0.6)">
+            <div class="spinner-container">
+              <div class="spinner-ring green"></div>
+              <div class="spinner-core green"></div>
+            </div>
+            <p>{{ docLoadingText() }}</p>
+          </div>
+        }
+
+        <div #rxViewer class="rx-viewer-container"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer Logs status bar -->
+  <footer class="app-footer">
+    <div class="footer-left">
+      <div
+        class="status-indicator"
+        [class.ready]="status() === 'ready'"
+        [class.loading]="status() === 'mounting' || status() === 'handshaking'"
+        [class.error]="status() === 'error'"
+      ></div>
+      <span class="status-label">STATUS:</span>
+      <span id="status-text" [style.color]="status() === 'ready' ? 'var(--success)' : (status() === 'error' ? 'var(--error)' : 'var(--warning)')">
+        {{ status().toUpperCase() }}
+      </span>
+    </div>
+    <div class="footer-center" [style.color]="isLogError() ? 'var(--error)' : 'var(--text-secondary)'">
+      {{ logText() }}
+    </div>
+    <div class="footer-right">
+      <span class="sdk-badge">{{ pageLabel() }}</span>
+    </div>
+  </footer>
+</div>

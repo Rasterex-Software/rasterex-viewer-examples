@@ -96,183 +96,248 @@
         <!-- Sidebar Controls -->
         <aside class="sidebar" id="app-sidebar">
           
-          <!-- Section 1: Active Scale Information -->
+          <!-- Section 1: Unified Scale & Calibration Panel -->
           <div class="sidebar-section">
-            <h2>Active Scaling</h2>
-            <div class="active-scale-card">
-              <div class="scale-header">
-                <span class="scale-label">Current Scale:</span>
-                <span class="scale-status-badge uncalibrated" id="scale-badge">Uncalibrated</span>
+            <h2>Scale & Calibration</h2>
+            <div class="scale-calibration-top-card">
+              <div class="form-row">
+                <label class="form-label" style="margin-bottom: 2px;">Current scale</label>
+                <div class="custom-dropdown" id="active-scale-dropdown">
+                  <button type="button" class="dropdown-trigger" id="active-scale-trigger">
+                    <span id="active-scale-text">Uncalibrated</span>
+                    <svg class="dropdown-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="dropdown-menu" id="active-scale-menu" style="display: none;">
+                    <div class="dropdown-menu-title">Saved Scales</div>
+                    <div id="dropdown-scales-list">
+                      <!-- Dynamically filled saved scales -->
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="scale-value-display" id="scale-display">1 px = 1 px</div>
-              <div class="scale-details">
-                <div class="scale-detail-row">
-                  <span>Unit System:</span>
-                  <span id="lbl-unit-system">Metric</span>
-                </div>
-                <div class="scale-detail-row">
-                  <span>Precision:</span>
-                  <span id="lbl-precision">0.00</span>
-                </div>
+              <div class="form-actions-grid" style="margin-top: 8px;">
+                <button type="button" id="btn-add-scale" class="btn btn-secondary-outline" style="justify-content: center;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>Add scale</span>
+                </button>
+                <button type="button" id="btn-calibrate-start" class="btn btn-primary-blue" style="justify-content: center;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="2" y1="14" x2="6" y2="14"></line><line x1="10" y1="8" x2="14" y2="8"></line><line x1="18" y1="16" x2="22" y2="16"></line></svg>
+                  <span>Calibrate</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Tab Switcher (Calibration vs Scale Builder) -->
-          <div class="tab-switcher" style="margin-bottom: 8px;">
-            <button type="button" id="tab-btn-calibrate" class="tab-btn active">Calibrate</button>
-            <button type="button" id="tab-btn-calculator" class="tab-btn">Scale Calculator</button>
-          </div>
-
-          <!-- TAB PANEL 1: Calibration (Step 1 drawing) -->
-          <div class="tab-panel active" id="panel-calibrate">
-            <!-- Section 2: Calibration Form (Only shown when reference line is drawn) -->
-            <div class="sidebar-section" id="calibration-form-section" style="display: none;">
-              <h2>Configure Calibration</h2>
-              <div class="calibration-card">
-                <div class="calibration-instruction">
-                  <span class="step-num">Step 2:</span> Enter the actual known length of the reference line you just drew.
-                </div>
-                <div class="measured-length-info">
-                  <span>Measured length:</span>
-                  <span id="lbl-measured-pixels" class="monospace">0.00 px</span>
-                </div>
-
-                <form id="calibration-form" class="calibration-form">
-                  <!-- Unit System Selection -->
-                  <div class="form-row">
-                    <label for="select-system" class="form-label">System:</label>
-                    <select id="select-system" class="form-select">
-                      <option value="METRIC">Metric</option>
-                      <option value="IMPERIAL">Imperial</option>
-                    </select>
+          <!-- Section 2: Manual Scale Form Panel (Shown on Add scale click) -->
+          <div class="sidebar-section" id="manual-scale-section" style="display: none;">
+            <h2>Manual Scale Builder</h2>
+            <div class="calibration-card">
+              <form id="manual-scale-form" class="calibration-form">
+                <div class="form-row">
+                  <label class="form-label">Measurement system</label>
+                  <div class="radio-group">
+                    <label class="radio-label">
+                      <input type="radio" name="manual-system" value="METRIC" checked />
+                      <span>Metric</span>
+                    </label>
+                    <label class="radio-label">
+                      <input type="radio" name="manual-system" value="IMPERIAL" />
+                      <span>Imperial</span>
+                    </label>
                   </div>
+                </div>
 
-                  <!-- Metric Fields -->
-                  <div id="metric-inputs-group">
-                    <div class="form-row">
-                      <label for="input-metric-value" class="form-label">Actual Length:</label>
-                      <input type="number" id="input-metric-value" class="form-input" min="0.001" step="any" value="1.0" required />
+                <!-- Manual Imperial Fields -->
+                <div id="manual-imperial-fields" style="display: none; flex-direction: column; gap: 14px;">
+                  <div class="form-row">
+                    <label class="form-label">Drawing length on page</label>
+                    <div class="fraction-input-row">
+                      <input type="number" id="manual-imp-num" class="form-input text-center" placeholder="27" value="27" min="1" required style="width: 70px;" />
+                      <span class="fraction-divider">/</span>
+                      <input type="number" id="manual-imp-den" class="form-input text-center" placeholder="32" value="32" min="1" required style="width: 70px;" />
+                      <span style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 8px;">inches</span>
                     </div>
-                    <div class="form-row">
-                      <label for="select-metric-unit" class="form-label">Unit:</label>
-                      <select id="select-metric-unit" class="form-select">
-                        <option value="Meter">Meters (m)</option>
-                        <option value="Centimeter">Centimeters (cm)</option>
-                        <option value="Millimeter">Millimeters (mm)</option>
-                        <option value="Kilometer">Kilometers (km)</option>
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label">Represents real length</label>
+                    <div class="real-length-row">
+                      <input type="number" id="manual-imp-real-val" class="form-input" placeholder="1" value="1" min="0.0001" step="any" required />
+                      <select id="manual-imp-real-unit" class="form-select">
+                        <option value="Feet" selected>Feet</option>
+                        <option value="Inch">Inch</option>
+                        <option value="Yard">Yard</option>
+                        <option value="Mile">Mile</option>
                       </select>
                     </div>
                   </div>
+                  <div class="form-row">
+                    <label for="manual-imp-precision" class="form-label">Precision</label>
+                    <select id="manual-imp-precision" class="form-select">
+                      <option value="1">0'-0 1"</option>
+                      <option value="2">0'-0 1/2"</option>
+                      <option value="4">0'-0 1/4"</option>
+                      <option value="8">0'-0 1/8"</option>
+                      <option value="16">0'-0 1/16"</option>
+                      <option value="32" selected>0'-0 1/32"</option>
+                      <option value="64">0'-0 1/64"</option>
+                    </select>
+                  </div>
+                </div>
 
-                  <!-- Imperial Fields -->
-                  <div id="imperial-inputs-group" style="display: none;">
-                    <div class="form-row">
-                      <label class="form-label">Actual Length:</label>
-                      <div class="imperial-inputs-split">
-                        <div class="input-unit-wrapper">
-                          <input type="number" id="input-imperial-feet" class="form-input" min="0" value="1" />
-                          <span class="unit-tag">ft</span>
-                        </div>
-                        <div class="input-unit-wrapper">
-                          <input type="number" id="input-imperial-inches" class="form-input" min="0" max="11.99" step="any" value="0" />
-                          <span class="unit-tag">in</span>
-                        </div>
-                      </div>
+                <!-- Manual Metric Fields -->
+                <div id="manual-metric-fields" style="display: flex; flex-direction: column; gap: 14px;">
+                  <div class="form-row">
+                    <label class="form-label">Drawing length on page</label>
+                    <div class="real-length-row">
+                      <input type="number" id="manual-met-page-val" class="form-input" placeholder="1" value="1" min="0.0001" step="any" required />
+                      <select id="manual-met-page-unit" class="form-select">
+                        <option value="Millimeter" selected>mm</option>
+                        <option value="Centimeter">cm</option>
+                        <option value="Meter">m</option>
+                      </select>
                     </div>
                   </div>
-
-                  <button type="submit" id="btn-submit-calibration" class="btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                    Calculate & Apply
-                  </button>
-                </form>
-              </div>
-            </div>
-            
-            <div id="calibration-draw-prompt" class="sidebar-section">
-              <div class="calibration-card" style="border: 1px dashed var(--border-color); background: rgba(30, 41, 59, 0.1); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 12px;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="12" r="2.5"></circle></svg>
-                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4;">Click <strong>Start Calibration</strong> above, then click two points of a known distance on the viewport.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- TAB PANEL 2: Scale Calculator (Mockup layout) -->
-          <div class="tab-panel" id="panel-calculator">
-            <div class="sidebar-section">
-              <div class="compare-form-card" style="padding: 16px; background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6)); border: 1px solid var(--border-color); border-radius: 10px;">
-                <form id="scale-calc-form" class="calibration-form">
-                  <!-- Segment Toggle (Metric / Imperial) -->
-                  <div class="segment-toggle">
-                    <button type="button" id="btn-toggle-metric" class="segment-btn active">Metric</button>
-                    <button type="button" id="btn-toggle-imperial" class="segment-btn">Imperial</button>
-                  </div>
-
-                  <!-- Preset Pills -->
-                  <div class="preset-pills">
-                    <button type="button" class="pill-btn" data-ratio="1">1:1</button>
-                    <button type="button" class="pill-btn" data-ratio="10">1:10</button>
-                    <button type="button" class="pill-btn" data-ratio="50">1:50</button>
-                    <button type="button" class="pill-btn" data-ratio="100">1:100</button>
-                    <button type="button" class="pill-btn" data-ratio="500">1:500</button>
-                  </div>
-
-                  <!-- Sheet and Actual Grid -->
-                  <div class="form-grid-2">
-                    <div class="form-row">
-                      <label for="scale-calc-sheet" class="form-label">Sheet</label>
-                      <input type="number" id="scale-calc-sheet" class="form-input" value="1" step="any" required />
-                      <span class="form-subtext">Measured on drawing</span>
-                    </div>
-                    <div class="form-row">
-                      <label for="scale-calc-actual" class="form-label">Actual</label>
-                      <input type="number" id="scale-calc-actual" class="form-input" value="50" step="any" required />
-                      <span class="form-subtext">Real distance</span>
-                    </div>
-                  </div>
-
-                  <!-- Unit and Precision Grid -->
-                  <div class="form-grid-2">
-                    <div class="form-row">
-                      <label for="scale-calc-unit" class="form-label">Unit</label>
-                      <select id="scale-calc-unit" class="form-select">
+                  <div class="form-row">
+                    <label class="form-label">Represents real length</label>
+                    <div class="real-length-row">
+                      <input type="number" id="manual-met-real-val" class="form-input" placeholder="50" value="50" min="0.0001" step="any" required />
+                      <select id="manual-met-real-unit" class="form-select">
                         <option value="Meter" selected>Meter</option>
                         <option value="Centimeter">Centimeter</option>
                         <option value="Millimeter">Millimeter</option>
                         <option value="Kilometer">Kilometer</option>
                       </select>
                     </div>
+                  </div>
+                  <div class="form-row">
+                    <label for="manual-met-precision" class="form-label">Precision</label>
+                    <select id="manual-met-precision" class="form-select">
+                      <option value="0">0</option>
+                      <option value="1">0.0</option>
+                      <option value="2" selected>0.00</option>
+                      <option value="3">0.000</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-actions-grid" style="margin-top: 6px;">
+                  <button type="button" id="btn-manual-scale-cancel" class="btn btn-secondary-outline">Cancel</button>
+                  <button type="submit" id="btn-manual-scale-save" class="btn btn-primary-blue">Save scale</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Section 3: Calibration Flow Panel (Shown on Calibrate click) -->
+          <div class="sidebar-section" id="calibration-flow-section" style="display: none;">
+            <h2>Calibration Flow</h2>
+            <div class="calibration-card">
+              <!-- Step 1: Start -->
+              <div id="calib-step-1" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="calibration-instruction">
+                  <span class="step-num">Step 1:</span> Click the button below, then draw a line of known distance in the viewport.
+                </div>
+                <button type="button" id="btn-calib-start-action" class="btn btn-primary-blue" style="justify-content: center; width: 100%;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="5 3 19 12 5 21 5 3"></polyline></svg>
+                  <span>Start calibration</span>
+                </button>
+                <button type="button" id="btn-calib-cancel-action" class="btn btn-danger" style="display: none; justify-content: center; width: 100%;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <span>Cancel calibration</span>
+                </button>
+              </div>
+
+              <!-- Step 2: Configure & Calculate -->
+              <div id="calib-step-2" style="display: none; flex-direction: column; gap: 14px;">
+                <div class="calibration-instruction">
+                  <span class="step-num">Step 2:</span> Enter the actual real-world length of the reference line.
+                </div>
+                <div class="measured-length-info">
+                  <span>Measured page length:</span>
+                  <span id="calib-measured-display" class="monospace" style="color: #58d67c; font-weight: 700;">0.000000 inches</span>
+                </div>
+                
+                <form id="calib-configure-form" class="calibration-form">
+                  <div class="form-row">
+                    <label class="form-label">Measurement system</label>
+                    <div class="radio-group">
+                      <label class="radio-label">
+                        <input type="radio" name="calib-system" value="METRIC" checked />
+                        <span>Metric</span>
+                      </label>
+                      <label class="radio-label">
+                        <input type="radio" name="calib-system" value="IMPERIAL" />
+                        <span>Imperial</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- Calibration Imperial Fields -->
+                  <div id="calib-imperial-fields" style="display: none; flex-direction: column; gap: 14px;">
                     <div class="form-row">
-                      <label for="scale-calc-precision" class="form-label">Precision</label>
-                      <select id="scale-calc-precision" class="form-select">
-                        <option value="0">0</option>
-                        <option value="1">1</option>
-                        <option value="2" selected>2</option>
-                        <option value="3">3</option>
+                      <label class="form-label">Enter actual real-world length</label>
+                      <div class="imperial-inputs-split">
+                        <div class="input-unit-wrapper">
+                          <input type="number" id="calib-imp-feet" class="form-input" min="0" value="1" required />
+                          <span class="unit-tag">feet</span>
+                        </div>
+                        <div class="input-unit-wrapper">
+                          <input type="number" id="calib-imp-inches" class="form-input" min="0" max="11.99" step="any" value="0" required />
+                          <span class="unit-tag">inches</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <label for="calib-imp-precision" class="form-label">Precision</label>
+                      <select id="calib-imp-precision" class="form-select">
+                        <option value="1">0'-0 1"</option>
+                        <option value="2">0'-0 1/2"</option>
+                        <option value="4">0'-0 1/4"</option>
+                        <option value="8">0'-0 1/8"</option>
+                        <option value="16">0'-0 1/16"</option>
+                        <option value="32" selected>0'-0 1/32"</option>
+                        <option value="64">0'-0 1/64"</option>
                       </select>
                     </div>
                   </div>
 
-                  <!-- Action Buttons -->
-                  <div class="form-actions-grid">
-                    <button type="button" id="btn-scale-calc-refresh" class="btn btn-secondary-outline">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                      <span>Refresh</span>
-                    </button>
-                    <button type="submit" id="btn-scale-calc-save" class="btn btn-primary-blue">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                      <span>Save Scale</span>
-                    </button>
+                  <!-- Calibration Metric Fields -->
+                  <div id="calib-metric-fields" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="form-row">
+                      <label class="form-label">Enter actual real-world length</label>
+                      <div class="real-length-row">
+                        <input type="number" id="calib-met-real-val" class="form-input" placeholder="1" value="1" min="0.0001" step="any" required />
+                        <select id="calib-met-real-unit" class="form-select">
+                          <option value="Meter" selected>Meter</option>
+                          <option value="Centimeter">Centimeter</option>
+                          <option value="Millimeter">Millimeter</option>
+                          <option value="Kilometer">Kilometer</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <label for="calib-met-precision" class="form-label">Precision</label>
+                      <select id="calib-met-precision" class="form-select">
+                        <option value="0">0</option>
+                        <option value="1">0.0</option>
+                        <option value="2" selected>0.00</option>
+                        <option value="3">0.000</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-actions-grid" style="margin-top: 6px;">
+                    <button type="button" id="btn-calib-step2-cancel" class="btn btn-secondary-outline">Cancel</button>
+                    <button type="submit" id="btn-calib-step2-calculate" class="btn btn-primary-blue">Calculate scale</button>
                   </div>
                 </form>
               </div>
             </div>
           </div>
 
-          <!-- Section 3: SAVED SCALES Library (Always visible at the bottom) -->
+          <!-- Section 4: SAVED SCALES Library (Always visible at the bottom) -->
           <div class="sidebar-section border-top-divider">
-            <h2 class="library-header" style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;">SAVED SCALES</h2>
+            <h2 class="library-header" style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;">Saved Scales</h2>
             <div class="scroll-list-container" id="scales-list" style="max-height: 200px;">
               <div class="empty-state-text">No scales loaded.</div>
             </div>
