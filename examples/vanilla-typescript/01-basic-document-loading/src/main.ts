@@ -80,7 +80,7 @@ async function initializeViewer() {
   // Note: The container element (#rx-viewer) has CSS height/width rules defined in style.css.
   const viewer = createViewer({
     container: "#rx-viewer",
-    viewerUrl: "https://beta.viewer.viewsoft.com", // Target server/rendering engine
+    viewerUrl: "https://sandbox.rasterex.com", // Target server/rendering engine
     debug: true, // Emits verbose messages to developers console
     iframeAttributes: {
       scrolling: "no"

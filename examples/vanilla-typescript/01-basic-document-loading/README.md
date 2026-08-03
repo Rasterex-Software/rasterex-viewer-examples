@@ -23,7 +23,7 @@ import { createViewer } from "@rasterex/viewer";
 
 const viewer = createViewer({
   container: "#rx-viewer",
-  viewerUrl: "https://beta.viewer.viewsoft.com",
+  viewerUrl: "https://sandbox.rasterex.com",
   debug: true
 });
 

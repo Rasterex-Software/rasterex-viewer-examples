@@ -180,7 +180,7 @@ export class App implements OnInit, OnDestroy {
     try {
       this.viewer = createViewer({
         container: container.nativeElement,
-        viewerUrl: 'https://beta.viewer.viewsoft.com',
+        viewerUrl: 'https://sandbox.rasterex.com',
         debug: true,
         iframeAttributes: {
           scrolling: 'no'

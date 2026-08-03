@@ -70,7 +70,7 @@ function App() {
       try {
         viewerInstance = createViewer({
           container: containerRef.current,
-          viewerUrl: "https://beta.viewer.viewsoft.com",
+          viewerUrl: "https://sandbox.rasterex.com",
           debug: true,
           iframeAttributes: {
             scrolling: "no",

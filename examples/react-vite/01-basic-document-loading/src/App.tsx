@@ -54,7 +54,7 @@ function App() {
         // STEP 1: Create the viewer instance passing the ref container
         viewerInstance = createViewer({
           container: containerRef.current,
-          viewerUrl: "http://localhost:4200",
+          viewerUrl: "https://sandbox.rasterex.com",
           debug: true,
           iframeAttributes: {
             scrolling: "no",

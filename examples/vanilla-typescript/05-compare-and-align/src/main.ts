@@ -126,8 +126,8 @@ async function initializeViewer() {
   // Create viewer instance
   const viewer = createViewer({
     container: "#rx-viewer",
-    // viewerUrl: "https://beta.viewer.viewsoft.com",
-    viewerUrl: "http://localhost:4200",
+    // viewerUrl: "https://sandbox.rasterex.com",
+    viewerUrl: "https://sandbox.rasterex.com",
     debug: true,
     iframeAttributes: {
       scrolling: "no"

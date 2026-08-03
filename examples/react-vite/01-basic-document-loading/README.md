@@ -34,7 +34,7 @@ function App() {
     if (containerRef.current) {
       viewer = createViewer({
         container: containerRef.current,
-        viewerUrl: "https://beta.viewer.viewsoft.com",
+        viewerUrl: "https://sandbox.rasterex.com",
         debug: true
       });
       viewerRef.current = viewer;
