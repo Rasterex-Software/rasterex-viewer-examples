@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { createViewer } from "@rasterex/viewer";
 import "./App.css";
 
-const DEFAULT_PDF_1_PRESET = "https://pdfobject.com/pdf/sample.pdf";
+const DEFAULT_PDF_1_PRESET = "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
 const DEFAULT_PDF_2_PRESET = "https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf";
 
 interface SelectedMetadata {
@@ -24,7 +24,7 @@ function App() {
   const [isHandshakeLoading, setIsHandshakeLoading] = useState(true);
   const [isDocLoading, setIsDocLoading] = useState(false);
   const [docLoadingText, setDocLoadingText] = useState("Loading document files...");
-  const [inputUrl, setInputUrl] = useState("https://pdfobject.com/pdf/sample.pdf");
+  const [inputUrl, setInputUrl] = useState("https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf");
 
   // Annotations & Tools States
   const [activeTool, setActiveTool] = useState<"select" | "rect" | "arrow" | "text" | "erase">("select");

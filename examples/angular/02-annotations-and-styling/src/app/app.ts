@@ -7,7 +7,7 @@ import { createViewer } from '@rasterex/viewer';
   styleUrl: './app.css'
 })
 export class App implements OnInit, OnDestroy {
-  protected readonly DEFAULT_PDF_1_PRESET = 'https://pdfobject.com/pdf/sample.pdf';
+  protected readonly DEFAULT_PDF_1_PRESET = 'https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf';
   protected readonly DEFAULT_PDF_2_PRESET = 'https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf';
   protected readonly colorPresets = ['#ff0000', '#0000ff', '#22b14c', '#eab308', '#ffffff', '#000000'];
 

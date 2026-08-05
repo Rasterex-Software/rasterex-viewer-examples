@@ -30,4 +30,4 @@ This project demonstrates how to initialize the Rasterex Web Viewer SDK, handle 
    ```bash
    npm run start
    ```
-4. Open the local address (usually `http://localhost:4200`) in your browser to test document loading.
+4. Open the address printed by the development server in your browser to test document loading.

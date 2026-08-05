@@ -2,8 +2,8 @@ import { createViewer } from "@rasterex/viewer";
 import "./style.css";
 
 // Preset comparison PDF URLs
-const PRESET_BG_URL = "https://pdfobject.com/pdf/sample.pdf";
-const PRESET_OVERLAY_URL = "https://pdfobject.com/pdf/sample.pdf";
+const PRESET_BG_URL = "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
+const PRESET_OVERLAY_URL = "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
 const COMPARE_EQUAL_COLOR = "rgb(128,128,128)";
 
 // Get DOM elements

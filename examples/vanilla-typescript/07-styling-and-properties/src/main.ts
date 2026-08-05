@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     docLoadingSpinner.style.opacity = "1";
     logMessage(`Opening: ${url}`);
 
-    const isPreset1 = url === "https://pdfobject.com/pdf/sample.pdf";
+    const isPreset1 = url === "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
     const isPreset2 = url === "https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf";
     const displayName = isPreset1 ? "sample.pdf" : (isPreset2 ? "sample-local-pdf.pdf" : url.split("/").pop() || "drawing.pdf");
     const cacheId = isPreset1 ? "preset_sample_pdf_1" : (isPreset2 ? "preset_sample_pdf_2" : undefined);
@@ -359,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Blueprint presets trigger
   presetPdf1.addEventListener("click", () => {
-    const url = "https://pdfobject.com/pdf/sample.pdf";
+    const url = "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
     docUrlInput.value = url;
     openDocument(url);
   });

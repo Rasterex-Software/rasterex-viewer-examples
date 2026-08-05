@@ -35,4 +35,4 @@ This project demonstrates how to set active drawing modes (Select, Rectangle, Ar
    ```bash
    npm run start
    ```
-4. Open the local address (usually `http://localhost:4200`) in your browser to test annotations drawing and styling.
+4. Open the address printed by the development server in your browser to test annotations drawing and styling.

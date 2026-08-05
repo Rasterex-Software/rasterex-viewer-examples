@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { createViewer } from "@rasterex/viewer";
 import "./App.css";
 
-const PRESET_BG_URL = "https://pdfobject.com/pdf/sample.pdf";
-const PRESET_OVERLAY_URL = "https://pdfobject.com/pdf/sample.pdf";
+const PRESET_BG_URL = "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
+const PRESET_OVERLAY_URL = "https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf";
 const COMPARE_EQUAL_COLOR = "rgb(128,128,128)";
 
 interface CompareMetadata {
@@ -25,8 +25,8 @@ function App() {
   const [isHandshakeLoading, setIsHandshakeLoading] = useState(true);
 
   // Compare & Align States
-  const [bgUrl, setBgUrl] = useState("https://pdfobject.com/pdf/sample.pdf");
-  const [overlayUrl, setOverlayUrl] = useState("https://pdfobject.com/pdf/sample.pdf");
+  const [bgUrl, setBgUrl] = useState("https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf");
+  const [overlayUrl, setOverlayUrl] = useState("https://res.cloudinary.com/dvgeew3bj/image/upload/v1779169700/Main_version_1.pdf_1_ifrgjq.pdf");
   const [colorBg, setColorBg] = useState("#ff0000");
   const [colorOverlay, setColorOverlay] = useState("#0000ff");
   const [dpi, setDpi] = useState("96");
