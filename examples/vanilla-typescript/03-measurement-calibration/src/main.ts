@@ -6,12 +6,12 @@ interface CustomScaleItem {
   label: string;
   value: string;
   preciseValue?: number;
-  metric: any; // 1 for Metric, 2 for Imperial
+  metric: MeasurementScale["metric"];
   metricUnit: string;
   dimPrecision: number;
   isCustom: boolean;
   source: string;
-  pageRanges?: Array<[number, number]>;
+  pageRanges?: number[][];
 }
 
 function getLocalCustomScales(): CustomScaleItem[] {
@@ -85,10 +85,10 @@ const manualImpRealUnit = document.getElementById("manual-imp-real-unit") as HTM
 const manualImpPrecision = document.getElementById("manual-imp-precision") as HTMLSelectElement;
 
 const manualMetPageVal = document.getElementById("manual-met-page-val") as HTMLInputElement;
-const manualMetPageUnit = document.getElementById("manual-met-page-unit") as HTMLSelectElement;
 const manualMetRealVal = document.getElementById("manual-met-real-val") as HTMLInputElement;
 const manualMetRealUnit = document.getElementById("manual-met-real-unit") as HTMLSelectElement;
 const manualMetPrecision = document.getElementById("manual-met-precision") as HTMLSelectElement;
+const manualPageRanges = document.getElementById("manual-page-ranges") as HTMLInputElement;
 
 // Calibration Flow Elements
 const calibStep1 = document.getElementById("calib-step-1") as HTMLDivElement;
@@ -97,11 +97,14 @@ const btnCalibCancelAction = document.getElementById("btn-calib-cancel-action") 
 
 const calibStep2 = document.getElementById("calib-step-2") as HTMLDivElement;
 const calibMeasuredDisplay = document.getElementById("calib-measured-display") as HTMLSpanElement;
+const calibCalculatedResult = document.getElementById("calib-calculated-result") as HTMLDivElement;
+const calibCalculatedScale = document.getElementById("calib-calculated-scale") as HTMLSpanElement;
 const calibConfigureForm = document.getElementById("calib-configure-form") as HTMLFormElement;
 const calibSystemRadios = document.getElementsByName("calib-system");
 const calibImperialFields = document.getElementById("calib-imperial-fields") as HTMLDivElement;
 const calibMetricFields = document.getElementById("calib-metric-fields") as HTMLDivElement;
 const btnCalibStep2Cancel = document.getElementById("btn-calib-step2-cancel") as HTMLButtonElement;
+const btnCalibStep2Calculate = document.getElementById("btn-calib-step2-calculate") as HTMLButtonElement;
 
 const calibImpFeet = document.getElementById("calib-imp-feet") as HTMLInputElement;
 const calibImpInches = document.getElementById("calib-imp-inches") as HTMLInputElement;
@@ -122,7 +125,10 @@ const viewerViewport = document.querySelector(".viewer-viewport") as HTMLElement
 // State Variables
 let activeToolButton: HTMLButtonElement = btnToolSelect;
 let activeCalibrationId: string | null = null;
-let latestMeasuredPixels: number | null = null;
+let activeFileIndex: number | null = null;
+let latestMeasuredLength: string | number | null = null;
+let calibrationCandidate: MeasurementScale | null = null;
+let pendingManualScale: MeasurementScale | null = null;
 
 // Helper to write to console log area
 function logMessage(message: string, isError = false) {
@@ -133,6 +139,26 @@ function logMessage(message: string, isError = false) {
   } else {
     logText.style.color = "var(--text-secondary)";
   }
+}
+
+function logScaleDebug(message: string, details?: unknown) {
+  const prefix = "[Scale]";
+  if (details === undefined) {
+    console.info(prefix, message);
+  } else {
+    console.info(prefix, message, details);
+  }
+  logMessage(`${prefix} ${message}`);
+}
+
+function logScaleError(message: string, details?: unknown) {
+  const prefix = "[Scale]";
+  if (details === undefined) {
+    console.error(prefix, message);
+  } else {
+    console.error(prefix, message, details);
+  }
+  logMessage(`${prefix} ${message}`, true);
 }
 
 // Helper to update status bar
@@ -183,44 +209,40 @@ function convertImperialToInches(val: number, unit: string): number {
   }
 }
 
-function convertMetricToMM(val: number, unit: string): number {
-  switch (unit) {
-    case "Meter": return val * 1000;
-    case "Centimeter": return val * 10;
-    case "Millimeter": return val;
-    case "Kilometer": return val * 1000000;
-    default: return val;
-  }
-}
-
-function decimalToFraction(val: number, denominator: number): string {
-  const whole = Math.floor(val);
-  const frac = val - whole;
-  const num = Math.round(frac * denominator);
-  if (num === 0) {
-    return whole > 0 ? `${whole}"` : `0"`;
-  }
-  if (num === denominator) {
-    return `${whole + 1}"`;
-  }
-  
-  // Reduce fraction if possible
-  let n = num;
-  let d = denominator;
-  const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
-  const g = gcd(n, d);
-  n = n / g;
-  d = d / g;
-  
-  if (whole > 0) {
-    return `${whole} ${n}/${d}"`;
-  }
-  return `${n}/${d}"`;
-}
-
-function formatPageRange(ranges?: Array<[number, number]>): string {
+function formatPageRange(ranges?: number[][]): string {
   if (!ranges || ranges.length === 0) return "";
   return "Page " + ranges.map(([start, end]) => start === end ? `${start}` : `${start}-${end}`).join(", ");
+}
+
+function parsePageRanges(value: string): number[][] | undefined {
+  if (!value.trim()) return undefined;
+  const ranges = value.split(",").map((part) => {
+    const values = part.trim().split("-").map((item) => Number(item.trim()));
+    const start = values[0];
+    const end = values.length === 1 ? start : values[1];
+    if (values.length > 2 || !Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start) {
+      throw new Error("Page ranges must use positive, 1-based ranges such as 1-3, 5.");
+    }
+    return [start, end];
+  });
+  return ranges;
+}
+
+function scalesMatch(scale: MeasurementScale, candidate: MeasurementScale): boolean {
+  return scale.label === candidate.label
+    && scale.value === candidate.value
+    && scale.preciseValue === candidate.preciseValue
+    && scale.metric === candidate.metric
+    && scale.metricUnit === candidate.metricUnit;
+}
+
+function normalizeScaleForCanvas(scale: MeasurementScale): MeasurementScale {
+  const imperialUnits = new Set(["Inch", "Feet", "Yard", "Mile", "Nautical Miles"]);
+  return {
+    ...scale,
+    // The Canvas scale manager uses string codes even though the SDK accepts numbers.
+    metric: imperialUnits.has(scale.metricUnit) ? "1" : "0",
+  };
 }
 
 async function initializeViewer() {
@@ -288,67 +310,81 @@ async function initializeViewer() {
       }
     });
 
-    viewer.documents.on("opened", (event) => {
-      logMessage(`Document loaded successfully: ${event.activeId}`);
+    viewer.documents.on("fileReady", (event) => {
+      activeFileIndex = event.fileIndex ?? 0;
+      logScaleDebug("Document ready; requesting scale snapshot.", { fileIndex: activeFileIndex, fileName: event.fileName });
+      logMessage(`Document loaded successfully: ${event.fileName ?? "active document"}`);
       hideDocLoader();
-      viewer.measurements.scale.request();
+      viewer.measurements.scale.request({ fileIndex: activeFileIndex });
     });
 
-    viewer.documents.on("failed", (event) => {
-      logMessage(`Document load failed: ${event.error.message}`, true);
+    viewer.documents.on("fileLoadFailed", (event) => {
+      activeFileIndex = null;
+      logScaleError("Document load failed; scale controls remain unavailable.", event);
+      logMessage(`Document load failed: ${event.reason}`, true);
       hideDocLoader();
     });
 
     // Reset Scale State
     function resetScaleState() {
       activeScaleText.textContent = "Uncalibrated";
-      latestMeasuredPixels = null;
+      activeFileIndex = null;
+      latestMeasuredLength = null;
+      calibrationCandidate = null;
+      pendingManualScale = null;
       scalesList.innerHTML = `<div class="empty-state-text">No scales loaded.</div>`;
       dropdownScalesList.innerHTML = `<div class="empty-state-text">No scales loaded.</div>`;
     }
 
     // Custom Scale applier & saver
-    function applyAndSaveScale(scale: any) {
+    async function applyAndSaveScale(scale: MeasurementScale): Promise<boolean> {
       try {
+        if (activeFileIndex === null) {
+          throw new Error("Open a document before adding a scale.");
+        }
         logMessage(`Applying scale: ${scale.label}...`);
-        
-        // Save to local custom scales list
-        const localCustom = getLocalCustomScales();
-        // Remove if already exists with same label
-        const filtered = localCustom.filter(s => s.label !== scale.label);
-        filtered.push(scale);
-        saveLocalCustomScales(filtered);
-        
-        console.log("[Calibration] Applying scale:", scale);
-        
-        // Apply via SDK
+        pendingManualScale = scale;
+        logScaleDebug("Sending addScale.", { fileIndex: activeFileIndex, scale });
         viewer.measurements.scale.add({
+          fileIndex: activeFileIndex,
           scale: {
             ...scale,
             isSelected: true
           }
         });
+        logScaleDebug("Waiting for post-add scale snapshot.", { fileIndex: activeFileIndex, timeoutMs: 10_000 });
+        const snapshot = await viewer.measurements.scale.get({ fileIndex: activeFileIndex, timeoutMs: 10_000 });
+        logScaleDebug("Received post-add scale snapshot.", snapshot);
+        const confirmedScale = snapshot.scales.find((item) => scalesMatch(item, scale));
+        if (!confirmedScale?.isSelected) {
+          logScaleError("Snapshot did not contain the new scale as selected.", { expected: scale, snapshot });
+          throw new Error("Canvas did not confirm the scale as selected.");
+        }
+        const localCustom = getLocalCustomScales().filter((item) => item.label !== scale.label);
+        localCustom.push({ ...scale, isCustom: true, source: "manual" });
+        saveLocalCustomScales(localCustom);
+        pendingManualScale = null;
+        renderScalesUI(snapshot.scales);
+        logMessage("Scale saved and selected.");
+        return true;
       } catch (err: any) {
-        console.error("[Calibration] Error applying scale:", err);
-        logMessage(`Error applying scale: ${err.message}`, true);
+        pendingManualScale = null;
+        logScaleError(`Add scale failed: ${err.message}`, err);
+        return false;
       }
     }
 
     // Subscribe to Calibration V2 events (finished, scaleCalculated)
     viewer.measurements.calibration.on("finished", (event) => {
-      console.log("[Calibration] Event 'finished' received:", event);
-      
-      latestMeasuredPixels = typeof event.measuredLength === "number" 
-        ? event.measuredLength 
-        : parseFloat(String(event.measuredLength || "0"));
-      
-      logMessage(`Calibration line drawn. Measured pixels: ${latestMeasuredPixels}`);
-      
-      // Convert to inches
-      const measuredInches = latestMeasuredPixels / 96;
-      
-      // Update display in step 2
-      calibMeasuredDisplay.textContent = `${measuredInches.toFixed(6)} inches`;
+      if (!event.isFinished || !activeCalibrationId) return;
+      if (event.requestId && event.requestId !== activeCalibrationId) return;
+      if (typeof event.fileIndex === "number" && event.fileIndex !== activeFileIndex) return;
+
+      latestMeasuredLength = event.measuredLength ?? null;
+      calibMeasuredDisplay.textContent = event.measuredLength === undefined
+        ? "Reference line selected"
+        : String(event.measuredLength);
+      logMessage("Calibration reference line selected. Enter its known real-world length.");
       
       // Transition from Step 1 to Step 2
       calibStep1.style.display = "none";
@@ -378,8 +414,14 @@ async function initializeViewer() {
     });
 
     viewer.measurements.calibration.on("scaleCalculated", (event) => {
-      console.log("[Calibration] Event 'scaleCalculated' received:", event);
-      logMessage(`Calibration scale calculated internally: ${event.scale.label}`);
+      if (!activeCalibrationId) return;
+      if (event.requestId && event.requestId !== activeCalibrationId) return;
+      if (typeof event.fileIndex === "number" && event.fileIndex !== activeFileIndex) return;
+      calibrationCandidate = event.scale;
+      calibCalculatedScale.textContent = event.scale.label;
+      calibCalculatedResult.style.display = "flex";
+      btnCalibStep2Calculate.textContent = "Apply scale";
+      logMessage(`Scale calculated: ${event.scale.label}. Review and apply when ready.`);
     });
 
     // Render Scales UI (both bottom list and dropdown menu)
@@ -479,7 +521,7 @@ async function initializeViewer() {
         // Add click to select handler
         itemEl.addEventListener("click", (e) => {
           if ((e.target as HTMLElement).closest(".btn-scale-delete")) return;
-          selectScaleItem(scale);
+          void selectScaleItem(scale);
         });
         
         // Delete custom scale button handler
@@ -515,7 +557,7 @@ async function initializeViewer() {
         `;
         
         dropItemEl.addEventListener("click", () => {
-          selectScaleItem(scale);
+          void selectScaleItem(scale);
           activeScaleMenu.style.display = "none";
         });
         
@@ -523,25 +565,47 @@ async function initializeViewer() {
       });
     }
 
-    function selectScaleItem(scale: any) {
+    async function selectScaleItem(scale: MeasurementScale) {
       try {
-        logMessage(`Selecting scale: ${scale.label}...`);
+        if (activeFileIndex === null) throw new Error("Open a document before selecting a scale.");
+        const scaleForCanvas = normalizeScaleForCanvas(scale);
+        logMessage(`Selecting scale: ${scaleForCanvas.label}...`);
+        logScaleDebug("Sending addScale to select an existing scale.", { fileIndex: activeFileIndex, scale: scaleForCanvas });
         
         // Set metrics carefully (spread the properties so internal values aren't lost)
         viewer.measurements.scale.add({
+          fileIndex: activeFileIndex,
           scale: {
-            ...scale,
+            ...scaleForCanvas,
             isSelected: true
           }
         });
+        const snapshot = await viewer.measurements.scale.get({ fileIndex: activeFileIndex, timeoutMs: 10_000 });
+        logScaleDebug("Received post-selection scale snapshot.", snapshot);
+        const confirmedScale = snapshot.scales.find((item) => item.label === scale.label && item.isSelected);
+        if (!confirmedScale) throw new Error("Canvas did not confirm the selected scale.");
+        renderScalesUI(snapshot.scales);
+        logMessage(`Selected scale: ${confirmedScale.label}.`);
       } catch (err: any) {
-        logMessage(`Error selecting scale: ${err.message}`, true);
+        logScaleError(`Scale selection failed: ${err.message}`, err);
       }
     }
 
     // Subscribe to active scale snapshot updates
     viewer.measurements.scale.on("snapshot", (snapshot) => {
-      console.log("[Calibration] Scale snapshot received:", snapshot);
+      if (typeof snapshot.fileIndex === "number" && snapshot.fileIndex !== activeFileIndex) {
+        logScaleDebug("Ignoring snapshot for a different file.", { activeFileIndex, snapshot });
+        return;
+      }
+      logScaleDebug("Scale snapshot event received.", snapshot);
+      const pendingScale = pendingManualScale;
+      if (pendingScale && snapshot.scales.some((scale) => scalesMatch(scale, pendingScale))) {
+        const localCustom = getLocalCustomScales().filter((scale) => scale.label !== pendingScale.label);
+        localCustom.push({ ...pendingScale, isCustom: true, source: "manual" });
+        saveLocalCustomScales(localCustom);
+        pendingManualScale = null;
+        logMessage("Scale saved and selected.");
+      }
       renderScalesUI(snapshot.scales);
     });
 
@@ -605,15 +669,9 @@ async function initializeViewer() {
     btnCalibStep2Cancel.addEventListener("click", () => {
       if (activeCalibrationId) {
         viewer.measurements.calibration.cancel({ requestId: activeCalibrationId });
-        activeCalibrationId = null;
       }
-      calibrationFlowSection.style.display = "none";
-      calibStep1.style.display = "flex";
-      calibStep2.style.display = "none";
-      btnCalibStartAction.classList.remove("calibrating");
-      btnCalibCancelAction.style.display = "none";
-      btnCalibStartAction.style.display = "inline-flex";
-      calibrationActiveBanner.classList.remove("visible");
+      resetCalibrationFlow();
+      logMessage("Calibration flow cancelled.");
     });
 
     // Manual Form System radio toggling
@@ -645,11 +703,19 @@ async function initializeViewer() {
     });
 
     // Manual Scale Form Submission
-    manualScaleForm.addEventListener("submit", (e) => {
+    manualScaleForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       
       const system = (document.querySelector('input[name="manual-system"]:checked') as HTMLInputElement).value;
       let scale: any;
+      let pageRanges: number[][] | undefined;
+
+      try {
+        pageRanges = parsePageRanges(manualPageRanges.value);
+      } catch (error) {
+        logMessage(error instanceof Error ? error.message : "Invalid page ranges.", true);
+        return;
+      }
 
       if (system === "IMPERIAL") {
         const num = parseFloat(manualImpNum.value);
@@ -674,15 +740,16 @@ async function initializeViewer() {
           label,
           value,
           preciseValue,
-          metric: 2, // 2 for Imperial
+          // Canvas compares these canonical unit-system codes as strings.
+          metric: "1",
           metricUnit: realUnit,
           dimPrecision: precision,
           isSelected: true,
-          source: "manual"
+          source: "manual",
+          ...(pageRanges ? { pageRanges, isGlobal: false } : { isGlobal: true })
         };
       } else {
         const pageVal = parseFloat(manualMetPageVal.value);
-        const pageUnit = manualMetPageUnit.value;
         const realVal = parseFloat(manualMetRealVal.value);
         const realUnit = manualMetRealUnit.value;
         const precision = parseInt(manualMetPrecision.value, 10);
@@ -692,9 +759,8 @@ async function initializeViewer() {
           return;
         }
 
-        const pageMM = convertMetricToMM(pageVal, pageUnit);
-        const realMM = convertMetricToMM(realVal, realUnit);
-        const preciseValue = realMM / pageMM;
+        // A simple metric scale has one unit on both sides: e.g. 1 m : 50 m.
+        const preciseValue = realVal / pageVal;
 
         const label = `1:${preciseValue.toFixed(precision).replace(/\.0+$/, "")}`;
         const value = `1:${preciseValue.toFixed(6).replace(/\.0+$/, "")}`;
@@ -703,26 +769,38 @@ async function initializeViewer() {
           label,
           value,
           preciseValue,
-          metric: 1, // 1 for Metric
+          // Canvas compares these canonical unit-system codes as strings.
+          metric: "0",
           metricUnit: realUnit,
           dimPrecision: precision,
           isSelected: true,
-          source: "manual"
+          source: "manual",
+          ...(pageRanges ? { pageRanges, isGlobal: false } : { isGlobal: true })
         };
       }
 
-      applyAndSaveScale(scale);
-      manualScaleSection.style.display = "none";
+      logScaleDebug("Manual scale validated.", scale);
+      if (await applyAndSaveScale(scale)) manualScaleSection.style.display = "none";
     });
 
     // Step 1: Start Calibration Logic
     btnCalibStartAction.addEventListener("click", () => {
+      if (activeFileIndex === null) {
+        logMessage("Open a document before starting calibration.", true);
+        return;
+      }
+      if (activeCalibrationId) return;
       btnCalibStartAction.classList.add("calibrating");
       btnCalibCancelAction.style.display = "inline-flex";
       btnCalibStartAction.style.display = "none";
       calibrationActiveBanner.classList.add("visible");
       
-      activeCalibrationId = viewer.measurements.calibration.start();
+      calibrationCandidate = null;
+      latestMeasuredLength = null;
+      calibCalculatedScale.textContent = "";
+      calibCalculatedResult.style.display = "none";
+      btnCalibStep2Calculate.textContent = "Calculate scale";
+      activeCalibrationId = viewer.measurements.calibration.start({ fileIndex: activeFileIndex });
       logMessage(`Calibration flow started (Session ID: ${activeCalibrationId}). Draw a line in the viewport.`);
     });
 
@@ -734,9 +812,8 @@ async function initializeViewer() {
 
       if (activeCalibrationId) {
         viewer.measurements.calibration.cancel({ requestId: activeCalibrationId });
-        activeCalibrationId = null;
       }
-      
+      resetCalibrationFlow();
       viewer.tools.clear();
       setToolButtonActive(btnToolSelect);
       logMessage("Calibration flow cancelled.");
@@ -757,92 +834,90 @@ async function initializeViewer() {
       btnCalibCancelAction.click();
     });
 
-    // Step 2: Calibration Calculate Logic
-    calibConfigureForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      
-      if (latestMeasuredPixels === null) {
-        logMessage("No line measured length captured. Draw reference line first.", true);
-        return;
-      }
-
-      const system = (document.querySelector('input[name="calib-system"]:checked') as HTMLInputElement).value;
-      let scale: any;
-      const measuredInches = latestMeasuredPixels / 96;
-
-      if (system === "IMPERIAL") {
-        const feet = parseFloat(calibImpFeet.value) || 0;
-        const inches = parseFloat(calibImpInches.value) || 0;
-        const precision = parseInt(calibImpPrecision.value, 10);
-
-        const realInches = (feet * 12) + inches;
-        if (realInches <= 0) {
-          logMessage("Please enter a positive actual length.", true);
-          return;
-        }
-
-        const preciseValue = realInches / measuredInches;
-        const pageInchesForOneFoot = 12 / preciseValue;
-        const fractionString = decimalToFraction(pageInchesForOneFoot, precision);
-        
-        const label = `${fractionString} = 1'`;
-        const value = `1:${preciseValue.toFixed(6).replace(/\.0+$/, "")}`;
-
-        scale = {
-          label,
-          value,
-          preciseValue,
-          metric: 2, // 2 for Imperial
-          metricUnit: "Feet",
-          dimPrecision: precision,
-          isSelected: true,
-          source: "calibrate"
-        };
-      } else {
-        const realVal = parseFloat(calibMetRealVal.value);
-        const realUnit = calibMetRealUnit.value;
-        const precision = parseInt(calibMetPrecision.value, 10);
-
-        if (isNaN(realVal) || realVal <= 0) {
-          logMessage("Please enter a positive actual length.", true);
-          return;
-        }
-
-        const measuredMM = measuredInches * 25.4;
-        const realMM = convertMetricToMM(realVal, realUnit);
-        const preciseValue = realMM / measuredMM;
-
-        const label = `1:${preciseValue.toFixed(precision).replace(/\.0+$/, "")}`;
-        const value = `1:${preciseValue.toFixed(6).replace(/\.0+$/, "")}`;
-
-        scale = {
-          label,
-          value,
-          preciseValue,
-          metric: 1, // 1 for Metric
-          metricUnit: realUnit,
-          dimPrecision: precision,
-          isSelected: true,
-          source: "calibrate"
-        };
-      }
-
-      applyAndSaveScale(scale);
-
-      // Clean up calibration tool state on backend
-      if (activeCalibrationId) {
-        viewer.measurements.calibration.cancel({ requestId: activeCalibrationId });
-        activeCalibrationId = null;
-      }
-
-      // Hide flow forms and reset to step 1
+    function resetCalibrationFlow() {
+      activeCalibrationId = null;
+      calibrationCandidate = null;
+      latestMeasuredLength = null;
       calibrationFlowSection.style.display = "none";
       calibStep1.style.display = "flex";
       calibStep2.style.display = "none";
+      btnCalibStep2Calculate.textContent = "Calculate scale";
       btnCalibStartAction.classList.remove("calibrating");
       btnCalibCancelAction.style.display = "none";
       btnCalibStartAction.style.display = "inline-flex";
       calibrationActiveBanner.classList.remove("visible");
+    }
+
+    // Step 2: Canvas calculation followed by an explicit candidate apply.
+    calibConfigureForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      if (!activeCalibrationId || latestMeasuredLength === null || activeFileIndex === null) {
+        logMessage("No calibration reference is active. Draw a reference line first.", true);
+        return;
+      }
+
+      try {
+        if (calibrationCandidate) {
+          btnCalibStep2Calculate.disabled = true;
+          const snapshot = await viewer.measurements.calibration.apply({
+            requestId: activeCalibrationId,
+            scale: calibrationCandidate,
+            timeoutMs: 10_000,
+          });
+          if (typeof snapshot.fileIndex === "number" && snapshot.fileIndex !== activeFileIndex) {
+            throw new Error("Canvas returned a scale snapshot for a different file.");
+          }
+          if (!snapshot.scales.some((scale) => scalesMatch(scale, calibrationCandidate!) && scale.isSelected)) {
+            throw new Error("Canvas did not confirm the calibrated scale as selected.");
+          }
+          renderScalesUI(snapshot.scales);
+          resetCalibrationFlow();
+          logMessage("Calibrated scale applied and selected.");
+          return;
+        }
+
+        const system = (document.querySelector('input[name="calib-system"]:checked') as HTMLInputElement).value;
+        btnCalibStep2Calculate.disabled = true;
+        if (system === "IMPERIAL") {
+          const feet = Number(calibImpFeet.value || 0);
+          const inches = Number(calibImpInches.value || 0);
+          if (!Number.isFinite(feet) || !Number.isFinite(inches) || feet < 0 || inches < 0 || feet + inches <= 0) {
+            throw new Error("Enter a positive actual length.");
+          }
+          const result = await viewer.measurements.calibration.calculate({
+            requestId: activeCalibrationId,
+            fileIndex: activeFileIndex,
+            measurementSystem: 2,
+            feet,
+            inches,
+            dimPrecision: Number(calibImpPrecision.value),
+            timeoutMs: 10_000,
+          });
+          calibrationCandidate = result.scale;
+        } else {
+          const realValue = Number(calibMetRealVal.value);
+          if (!Number.isFinite(realValue) || realValue <= 0) throw new Error("Enter a positive actual length.");
+          const result = await viewer.measurements.calibration.calculate({
+            requestId: activeCalibrationId,
+            fileIndex: activeFileIndex,
+            measurementSystem: 1,
+            metricUnit: calibMetRealUnit.value,
+            calibrateCorrectionMetricValue: realValue,
+            dimPrecision: Number(calibMetPrecision.value),
+            timeoutMs: 10_000,
+          });
+          calibrationCandidate = result.scale;
+        }
+        calibCalculatedScale.textContent = calibrationCandidate.label;
+        calibCalculatedResult.style.display = "flex";
+        btnCalibStep2Calculate.textContent = "Apply scale";
+        logMessage(`Scale calculated: ${calibrationCandidate.label}. Click Apply scale to save it.`);
+      } catch (err) {
+        logMessage(err instanceof Error ? err.message : "Calibration failed.", true);
+      } finally {
+        btnCalibStep2Calculate.disabled = false;
+      }
     });
 
     // Preset document load actions

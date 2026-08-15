@@ -187,18 +187,13 @@
                 <!-- Manual Metric Fields -->
                 <div id="manual-metric-fields" style="display: flex; flex-direction: column; gap: 14px;">
                   <div class="form-row">
-                    <label class="form-label">Drawing length on page</label>
+                    <label class="form-label">Drawing value</label>
                     <div class="real-length-row">
                       <input type="number" id="manual-met-page-val" class="form-input" placeholder="1" value="1" min="0.0001" step="any" required />
-                      <select id="manual-met-page-unit" class="form-select">
-                        <option value="Millimeter" selected>mm</option>
-                        <option value="Centimeter">cm</option>
-                        <option value="Meter">m</option>
-                      </select>
                     </div>
                   </div>
                   <div class="form-row">
-                    <label class="form-label">Represents real length</label>
+                    <label class="form-label">Real-world value and unit</label>
                     <div class="real-length-row">
                       <input type="number" id="manual-met-real-val" class="form-input" placeholder="50" value="50" min="0.0001" step="any" required />
                       <select id="manual-met-real-unit" class="form-select">
@@ -219,6 +214,13 @@
                     </select>
                   </div>
                 </div>
+
+                <details class="form-row" style="gap: 8px;">
+                  <summary style="cursor: pointer; color: var(--text-secondary); font-size: 0.8rem;">Advanced options · Page ranges</summary>
+                  <label for="manual-page-ranges" class="form-label">Apply to pages</label>
+                  <input id="manual-page-ranges" class="form-input" type="text" placeholder="All pages (or 1-3, 5)" aria-describedby="manual-page-ranges-help" />
+                  <span id="manual-page-ranges-help" style="font-size: 0.72rem; color: var(--text-secondary);">Optional. Use 1-based inclusive ranges, for example 1-3, 5.</span>
+                </details>
 
                 <div class="form-actions-grid" style="margin-top: 6px;">
                   <button type="button" id="btn-manual-scale-cancel" class="btn btn-secondary-outline">Cancel</button>
@@ -324,6 +326,12 @@
                         <option value="3">0.000</option>
                       </select>
                     </div>
+                  </div>
+
+                  <div id="calib-calculated-result" class="calibration-instruction" style="display: none;">
+                    <strong>Calculated scale</strong>
+                    <span id="calib-calculated-scale" class="monospace" style="color: #58d67c; font-weight: 700;"></span>
+                    <span style="font-size: 0.75rem; color: var(--text-secondary);">Review the result, then apply it.</span>
                   </div>
 
                   <div class="form-actions-grid" style="margin-top: 6px;">

@@ -1,6 +1,7 @@
-# GEMINI.md - AI Agent & Developer Reference Guide
+# Contributor Guide
 
-Welcome, AI Agent or Developer. This file serves as the system rules, architectural boundaries, and known protocol constraints for working with the `@rasterex/viewer` SDK in this repository.
+This file defines the architectural boundaries and known protocol constraints
+for working with the `@rasterex/viewer` SDK in this repository.
 
 > [!IMPORTANT]
 > Do not make assumptions or "guess" API shapes. All implementations in this repository must align strictly with the compiled `@rasterex/viewer` TypeScript exports and the low-level contracts documented on [Rasterex Docs](https://documentation.rasterex.com).
@@ -13,6 +14,29 @@ All examples in this repository must follow a strict modular structure:
 1. **Self-Containment:** Every project folder (e.g., `vanilla-typescript/01-basic-document-loading/`) must be run-ready with its own `package.json`, `tsconfig.json`, and dependencies. Do not import files across project boundaries.
 2. **Framework Isolation:** Avoid combining UI library code with core SDK interaction. Separate the visual layout from the SDK instance wrapper.
 3. **No Globals:** Do not attach the viewer instance to `window` or global variables unless debugging is explicitly configured.
+
+### Find implementation guidance first
+
+This repository pairs runnable examples with verified implementation guidance.
+Before adding or changing a workflow, use this route map, then read
+`SOURCES.md` before relying on a claim.
+
+| If the work involves | Read first | Start from |
+| --- | --- | --- |
+| Measurement tools or document readiness | `docs/measurement-calibration/measurement/README.md` | `examples/vanilla-typescript/03-measurement-calibration/` |
+| Manual metric or imperial scale | `docs/measurement-calibration/scale/README.md` | `examples/vanilla-typescript/03-measurement-calibration/` |
+| Calibration from a known line | `docs/measurement-calibration/calibration/README.md` | `examples/vanilla-typescript/03-measurement-calibration/` |
+| Takeoff, annotations, events, persistence, snapping, or extraction | `docs/INDEX.md` and the named topic page | The runnable example linked by that topic page |
+
+Treat a topic marked “Research guide” as a discovery checklist, not as API
+documentation. Do not fill an evidence gap by guessing an API shape.
+
+When a change establishes a reusable behavior, update all three locations in
+the same change:
+
+1. The runnable example that demonstrates it.
+2. The relevant `docs/` workflow page, including its verification status.
+3. `SOURCES.md` with the authoritative source or runtime observation.
 
 ---
 
@@ -158,7 +182,7 @@ When building out examples, if you discover a protocol bug, API inconsistency, o
 
 ### 001 Custom Scale Calculations Fail with NaN Readouts
 *   **Domain:** `viewer.measurements.scale`
-*   **Description:** When registering custom scales manually via `viewer.measurements.scale.add()`, if the optional `preciseValue` multiplier is omitted, the Canvas measurement tools (e.g., Area, Length, Cumulative Path) fail to evaluate dimensions and display `NaN` on the viewport canvas. Additionally, metric system parameters must be strictly set to the numerical representations `1` (Metric) or `2` (Imperial) instead of text strings `"METRIC"`/`"IMPERIAL"` in some engine versions.
+*   **Description:** When registering custom scales manually via `viewer.measurements.scale.add()`, if the optional `preciseValue` multiplier is omitted, the Canvas measurement tools (e.g., Area, Length, Cumulative Path) fail to evaluate dimensions and display `NaN` on the viewport canvas. Some engine versions also require numeric measurement-system values `1` (Metric) or `2` (Imperial) instead of text strings `"METRIC"`/`"IMPERIAL"`. The current `03-measurement-calibration` Canvas bundle is a separate verified case: its saved-scale `metric` field uses the strings `"0"` (metric) and `"1"` (imperial), as documented in `SOURCES.md`.
 *   **Workaround / Best Practice:**
     Always calculate and supply `preciseValue` explicitly representing the scale ratio, and use spread operators (`...scale`) when re-applying scales retrieved from snapshots so that internal metadata isn't dropped:
     ```typescript
@@ -187,3 +211,39 @@ When building out examples, if you discover a protocol bug, API inconsistency, o
       }
     });
     ```
+
+---
+
+## 7. Measurement & Calibration Example Guardrails
+
+For `examples/vanilla-typescript/03-measurement-calibration/`, read its
+`AGENTS.md` and `README.md`, plus `SOURCES.md` and
+`docs/measurement-calibration/`, before changing measurement, scale, or
+calibration behavior. For this example, authority is:
+
+1. The installed `@rasterex/viewer` declarations and implementation.
+2. The active Canvas bundle configured by `viewerUrl`.
+3. The example's workflow documentation.
+
+The active Canvas bundle for that example uses scale system strings `"0"` for
+metric and `"1"` for imperial when applying `metricUnit`. This is a
+Canvas-specific override to the legacy numeric values described above: do not
+change those strings to numbers without a fresh runtime verification.
+
+- Treat `documents.on("fileReady")` as the only readiness signal for document
+  controls. Keep `activeFileIndex` unset if the event does not provide a
+  numeric `fileIndex`; never substitute `0`.
+- Before opening another document, cancel any active calibration request and
+  clear its request ID, candidate, reference display, and calibration UI.
+  Also clear this state on `fileLoadFailed`.
+- A manual scale is valid only when it has a finite positive `preciseValue`.
+  Validate cached/local scales before rendering or reapplying them; never let
+  stale persisted data bypass the same requirement.
+- Confirm a scale only from a matching selected `scalesSnapshot`. Do not mark
+  a locally persisted scale as saved/selected merely because an unselected
+  snapshot contains a matching scale.
+- Canvas document metadata is untrusted. Render scale labels, sources, and
+  other snapshot values with DOM nodes and `textContent`, not interpolated
+  `innerHTML`.
+- Keep start and cancel calibration controls synchronized across the ribbon
+  and sidebar, including their enabled/visible states.

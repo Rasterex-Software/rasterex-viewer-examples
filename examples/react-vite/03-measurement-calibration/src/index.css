@@ -764,22 +764,9 @@ body {
   white-space: nowrap;
 }
 
-/* RESPONSIVE DESIGN & DESKTOP IFRAME SCALING */
-
-@media (min-width: 901px) {
-  .rx-viewer-container iframe {
-    width: calc(var(--window-width) * 1px) !important;
-    height: 100% !important;
-    transform-origin: top left;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .sidebar-visible .rx-viewer-container iframe {
-    transform: scale(calc(1 - (360 / var(--window-width)))) !important;
-    height: calc(100% / (1 - (360 / var(--window-width)))) !important;
-  }
-}
+/* The iframe fills its actual viewport. Do not scale it to compensate for the
+   sidebar: transforms can desynchronise Canvas pointer coordinates from the
+   visible drawing surface. */
 
 @media (max-width: 900px) {
   .app-shell {
@@ -1290,4 +1277,41 @@ body {
 .btn-scale-delete svg {
   width: 14px;
   height: 14px;
+}
+
+/* Shared scale-and-calibration controls from the Vanilla TypeScript workspace. */
+.scale-calibration-top-card {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.4), rgba(15, 23, 42, 0.6));
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.dropdown-trigger {
+  width: 100%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dropdown-trigger:hover,
+.dropdown-trigger:focus {
+  border-color: var(--accent-primary);
+  background: rgba(30, 41, 59, 0.4);
+}
+
+.form-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }

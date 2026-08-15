@@ -125,6 +125,12 @@ body {
   line-height: 1.6;
 }
 
+.banner-section .banner-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
 /* Projects grid listing */
 .projects-grid {
   display: grid;
