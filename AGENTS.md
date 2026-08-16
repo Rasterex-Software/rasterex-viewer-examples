@@ -26,6 +26,7 @@ Before adding or changing a workflow, use this route map, then read
 | Measurement tools or document readiness | `docs/measurement-calibration/measurement/README.md` | `examples/vanilla-typescript/03-measurement-calibration/` |
 | Manual metric or imperial scale | `docs/measurement-calibration/scale/README.md` | `examples/vanilla-typescript/03-measurement-calibration/` |
 | Calibration from a known line | `docs/measurement-calibration/calibration/README.md` | `examples/vanilla-typescript/03-measurement-calibration/` |
+| Compare or interactively align two drawings | `docs/compare-and-align/README.md` | `examples/vanilla-typescript/05-compare-and-align/` |
 | Takeoff, annotations, events, persistence, snapping, or extraction | `docs/INDEX.md` and the named topic page | The runnable example linked by that topic page |
 
 Treat a topic marked “Research guide” as a discovery checklist, not as API

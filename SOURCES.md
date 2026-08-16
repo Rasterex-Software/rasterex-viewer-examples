@@ -11,6 +11,7 @@ Record the date and result of every new runtime investigation here.
 | Measurement | [docs/measurement-calibration/measurement/README.md](docs/measurement-calibration/measurement/README.md) | Verified workflow |
 | Manual scale | [docs/measurement-calibration/scale/README.md](docs/measurement-calibration/scale/README.md) | Verified workflow |
 | Calibration | [docs/measurement-calibration/calibration/README.md](docs/measurement-calibration/calibration/README.md) | Verified workflow |
+| Compare and align | [docs/compare-and-align/README.md](docs/compare-and-align/README.md) | Verified workflow |
 | Takeoff | [docs/takeoff/README.md](docs/takeoff/README.md) | Research guide |
 | Annotations | [docs/annotations/README.md](docs/annotations/README.md) | Research guide |
 | Events | [docs/events/README.md](docs/events/README.md) | Research guide |
@@ -37,6 +38,9 @@ a Rasterex takeoff or measurement-result extraction API.
 | CANVAS-001 | Scale | Active Canvas bundle | Runtime interpretation of scale system codes and units | `https://sandbox.rasterex.com/main.14fde5c1b511a621.js` |
 | EXAMPLE-003 | Measurement, scale, calibration | Vanilla TypeScript measurement/calibration example | UI wiring, diagnostic logging, and expected flows | `examples/vanilla-typescript/03-measurement-calibration/src/main.ts`, `index.html`, and `src/style.css` |
 | EXAMPLE-REACT-003 | Measurement, scale, calibration | React measurement/calibration example | React implementation of the verified `03` workflow | `examples/react-vite/03-measurement-calibration/src/App.tsx` |
+| COMPARE-001 | Compare, align, compatibility save | Installed SDK v1.1.2 | Typed payload validation, shared event contract, interactive alignment state, and deprecated save API | `examples/vanilla-typescript/05-compare-and-align/node_modules/@rasterex/viewer/dist/domains/compare/` |
+| EXAMPLE-005 | Compare and align | Vanilla TypeScript compare-and-align example | Runnable workspace UI, serialized operation state, event-driven completion, and diagnostics | `examples/vanilla-typescript/05-compare-and-align/src/main.ts`, `index.html`, and `src/style.css` |
+| REVIEW-005 | Compare and align | Example implementation review | Build result, reviewed concurrency, save gating, cleanup, and metadata handling | `examples/vanilla-typescript/05-compare-and-align/REVIEW.md` |
 | PUBLIC-001 | General setup | Rasterex public docs | General SDK setup and lifecycle guidance | <https://documentation.rasterex.com/> |
 
 ## Confirmed runtime behavior — 2026-08-13
@@ -93,6 +97,23 @@ apply to another Canvas bundle or SDK version.
   pointer-coordinate divergence.
 - `npm run build` passed after these changes. This is a compile-time check,
   not a replacement for exercising the live Canvas document workflow.
+
+## Compare and align review — 2026-08-16
+
+**Scope:** `EXAMPLE-005` against the installed SDK identified by
+`COMPARE-001`.
+
+- Compare and align are event-driven `void` commands. `comparisonComplete`
+  and `comparisonError` are the terminal signals; alignment can first emit an
+  empty completion while it waits for point selection.
+- The API accepts URL or file-name sources and rejects matching background and
+  overlay sources. Example 05 intentionally bypasses this validation with raw
+  Canvas messages solely so its same-file preset can be demonstrated.
+- The event protocol has no caller-owned correlation ID. Example 05 uses an
+  `operationInFlight` guard and does not allow concurrent compare, align, or
+  save actions.
+- `compare.save` is marked deprecated in the installed declarations and is
+  documented only as compatibility behavior.
 
 ## Adding a source or finding
 

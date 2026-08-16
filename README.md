@@ -48,8 +48,8 @@ See the README in each example directory for its specific workflow and [Rasterex
 ## Repository documentation
 
 The [Rasterex Implementation Guide](docs/INDEX.md) is the starting point for
-measurement, scale, calibration, takeoff, annotations, events, persistence,
-snapping, and extraction knowledge. It links each topic to its runnable
+measurement, scale, calibration, compare and align, takeoff, annotations,
+events, persistence, snapping, and extraction knowledge. It links each topic to its runnable
 example and labels whether its behavior has been verified.
 
 ### Find the right starting point
@@ -59,6 +59,7 @@ example and labels whether its behavior has been verified.
 | Build a measurement POC | [Measurement workflow](docs/measurement-calibration/measurement/README.md) | [Vanilla TypeScript measurement & calibration](examples/vanilla-typescript/03-measurement-calibration/) |
 | Add or change a document scale | [Scale workflow](docs/measurement-calibration/scale/README.md) | [Vanilla TypeScript measurement & calibration](examples/vanilla-typescript/03-measurement-calibration/) |
 | Calibrate from a known dimension | [Calibration workflow](docs/measurement-calibration/calibration/README.md) | [Vanilla TypeScript measurement & calibration](examples/vanilla-typescript/03-measurement-calibration/) |
+| Compare or align two drawings | [Compare and align workflow](docs/compare-and-align/README.md) | [Vanilla TypeScript compare & align](examples/vanilla-typescript/05-compare-and-align/) |
 | Research takeoff, annotations, events, persistence, snapping, or extraction | [Implementation Guide](docs/INDEX.md) | The example linked from the topic page |
 
 For implementation work, read [AGENTS.md](AGENTS.md) and

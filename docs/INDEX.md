@@ -9,6 +9,7 @@ IDs refer to the repository-wide [SOURCES.md](../SOURCES.md) register.
 | [Measurement workflow](measurement-calibration/measurement/README.md) | Verified (`DOC-001`, `MEAS-001`, `EXAMPLE-003`, `EXAMPLE-REACT-003`) | [Vanilla TypeScript 03](../examples/vanilla-typescript/03-measurement-calibration/) · [React 03](../examples/react-vite/03-measurement-calibration/) |
 | [Manual scale](measurement-calibration/scale/README.md) | Verified (`MEAS-001`, `CANVAS-001`, `EXAMPLE-003`, `EXAMPLE-REACT-003`) | [Vanilla TypeScript 03](../examples/vanilla-typescript/03-measurement-calibration/) · [React 03](../examples/react-vite/03-measurement-calibration/) |
 | [Calibration](measurement-calibration/calibration/README.md) | Verified (`DOC-001`, `MEAS-001`, `EXAMPLE-003`, `EXAMPLE-REACT-003`) | [Vanilla TypeScript 03](../examples/vanilla-typescript/03-measurement-calibration/) · [React 03](../examples/react-vite/03-measurement-calibration/) |
+| [Compare and align](compare-and-align/README.md) | Verified (`COMPARE-001`, `EXAMPLE-005`, `REVIEW-005`) | [Vanilla TypeScript 05](../examples/vanilla-typescript/05-compare-and-align/) |
 | [Takeoff](takeoff/README.md) | Research guide | [Vanilla TypeScript 03](../examples/vanilla-typescript/03-measurement-calibration/) for the verified scale prerequisite |
 | [Annotations](annotations/README.md) | Research guide | [Vanilla TypeScript 06](../examples/vanilla-typescript/06-annotations-management/) |
 | [Events](events/README.md) | Research guide | The example owning the event domain |
