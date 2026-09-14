@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Change Order Management · Acme Construction</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6fed'/%3E%3Cpath d='M9 17.5 14 22l9-11' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <div class="sidebar-brand"><span class="org-mark">AC</span><span class="org-name">Acme Construction</span></div>
+
+        <nav class="sidebar-nav">
+          <a href="#/dashboard" data-route="dashboard" class="nav-item">Dashboard</a>
+          <a href="#/projects" data-route="projects" class="nav-item">Projects</a>
+          <a href="#/drawings" data-route="drawings" class="nav-item">Drawings</a>
+          <a href="#/changes" data-route="changes" class="nav-item">Change orders<span class="nav-badge" id="nav-changes-badge" hidden>0</span></a>
+          <a href="#/reports" data-route="reports" class="nav-item">Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a href="#/settings" data-route="settings" class="nav-item">Settings</a>
+          <div class="sidebar-user"><span class="org-user">NA</span><span>Naveed Ahmed</span></div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="context-bar">
+          <span class="breadcrumb" id="breadcrumb">Dashboard</span>
+          <span class="pill" id="connection">Not connected</span>
+        </header>
+
+        <div class="pages">
+          <!-- ---------------------------------------------------------- Dashboard -->
+          <section id="page-dashboard" class="page">
+            <h1>Dashboard</h1>
+            <div class="stat-row">
+              <a href="#/changes" data-route="changes" class="stat-card">
+                <span>Open change orders</span>
+                <strong id="stat-change-count">0</strong>
+              </a>
+              <a href="#/reports" data-route="reports" class="stat-card">
+                <span>Approved impact value</span>
+                <strong id="stat-impact-value">£0</strong>
+              </a>
+              <a href="#/projects" data-route="projects" class="stat-card">
+                <span>Active projects</span>
+                <strong>1 <small>of 3</small></strong>
+              </a>
+            </div>
+
+            <h2>Continue</h2>
+            <a href="#/drawings" data-route="drawings" id="continue-card" class="continue-card">
+              <strong id="continue-title">Open the drawing register</strong>
+              <span id="continue-hint">Open Drawings to connect to Rasterex</span>
+            </a>
+
+            <h2>Recent change orders</h2>
+            <div id="dashboard-recent" class="line empty">No change orders submitted yet.</div>
+          </section>
+
+          <!-- ----------------------------------------------------------- Projects -->
+          <section id="page-projects" class="page">
+            <h1>Projects</h1>
+            <p class="page-intro">This example only wires one project end-to-end. The others are shown to represent a real portfolio.</p>
+            <div class="card-list">
+              <a href="#/drawings" data-route="drawings" class="project-card">
+                <strong>Riverside Tower — Phase 2</strong>
+                <span>184 documents · 7 open changes</span>
+                <em class="tag ok">Active</em>
+              </a>
+              <div class="project-card is-disabled">
+                <strong>Northgate Distribution Centre</strong>
+                <span>Not wired in this example</span>
+                <em class="tag">Locked</em>
+              </div>
+              <div class="project-card is-disabled">
+                <strong>Harbourside Residential</strong>
+                <span>Not wired in this example</span>
+                <em class="tag">Locked</em>
+              </div>
+            </div>
+          </section>
+
+          <!-- ----------------------------------------------------------- Drawings -->
+          <section id="page-drawings" class="page">
+            <h1>Drawing register</h1>
+            <p class="page-intro">Riverside Tower — Phase 2</p>
+            <div class="card-list">
+              <a href="#/workflow" data-route="workflow" class="project-card">
+                <strong>Mechanical scope</strong>
+                <span>YOUR-DRAWING-ID · Revision IFC-B · 18 sheets</span>
+                <em class="tag ok">Open in Rasterex</em>
+              </a>
+              <div class="project-card is-disabled">
+                <strong>Architecture</strong>
+                <span>21 sheets · Not connected in this example</span>
+                <em class="tag">Locked</em>
+              </div>
+              <div class="project-card is-disabled">
+                <strong>Structure</strong>
+                <span>17 sheets · Not connected in this example</span>
+                <em class="tag">Locked</em>
+              </div>
+              <div class="project-card is-disabled">
+                <strong>Specifications</strong>
+                <span>32 sheets · Not connected in this example</span>
+                <em class="tag">Locked</em>
+              </div>
+            </div>
+          </section>
+
+          <!-- ------------------------------------------------------------ Workflow (the Rasterex embed) -->
+          <section id="page-workflow" class="page">
+            <a href="#/drawings" data-route="drawings" class="back-link">← Back to drawing register</a>
+            <div class="embed-label"><span class="embed-dot"></span>Rasterex Canvas · embedded in this workspace</div>
+
+            <div class="workflow-layout">
+              <aside class="panel">
+                <div class="next-step" id="next-step">Open Drawings to connect to Rasterex</div>
+
+                <section>
+                  <h2>1 · Estimate line</h2>
+                  <select id="cost-code" aria-label="Estimate line">
+                    <option value="">Select an estimate line…</option>
+                    <option value="MEP-221">MEP-221 · Mechanical scope</option>
+                    <option value="ARC-104">ARC-104 · Architectural scope</option>
+                    <option value="ELE-310">ELE-310 · Electrical scope</option>
+                  </select>
+                  <p id="estimate-line" class="line empty">No estimate line linked yet.</p>
+                </section>
+
+                <section>
+                  <h2>2 · Revision</h2>
+                  <div class="btn-row">
+                    <button type="button" class="toggle" data-revision="A">IFC-A</button>
+                    <button type="button" class="toggle" data-revision="B">IFC-B</button>
+                  </div>
+                  <button type="button" id="btn-open" class="cta" disabled>Open in Rasterex</button>
+                  <button type="button" id="btn-compare" class="cta" disabled>Compare IFC-A with IFC-B</button>
+                </section>
+
+                <section>
+                  <h2>3 · Measure</h2>
+                  <label for="scale-select">Drawing scale</label>
+                  <select id="scale-select" aria-label="Drawing scale" disabled>
+                    <option value="20">1:20</option>
+                    <option value="50">1:50</option>
+                    <option value="100" selected>1:100</option>
+                    <option value="200">1:200</option>
+                    <option value="500">1:500</option>
+                  </select>
+                  <button type="button" id="btn-scale" class="cta" disabled>Confirm scale · 1:100</button>
+                  <div class="btn-row">
+                    <button type="button" id="btn-measure-length" disabled>Length</button>
+                    <button type="button" id="btn-measure-area" disabled>Area</button>
+                    <button type="button" id="btn-clear" disabled>Clear</button>
+                  </div>
+                  <button type="button" id="btn-read-measurements" class="cta" disabled>Read measurements</button>
+                  <p id="evidence" class="line empty">Nothing measured yet.</p>
+                </section>
+
+                <section>
+                  <h2>4 · Change request</h2>
+                  <p id="impact-summary" class="line empty">Awaiting a measurement.</p>
+                  <label for="delta-quantity">Approved quantity delta</label>
+                  <input id="delta-quantity" type="number" min="0" step="0.01" placeholder="0.00" disabled />
+                  <small class="field-hint">Pre-filled from the measurement above when its unit matches the estimate line; otherwise enter the host-approved quantity by hand.</small>
+                  <button type="button" id="btn-submit" class="cta" disabled>Submit variation</button>
+                  <small class="field-hint">Submitting doesn't lock the drawing — take another measurement to raise another variation.</small>
+                  <a href="#/changes" data-route="changes" id="submitted-link" class="submitted-link" hidden>View in Change orders →</a>
+                </section>
+              </aside>
+
+              <section class="viewer-col">
+                <div class="viewer-wrap">
+                  <div id="viewer"></div>
+                  <div id="loading" class="veil">
+                    <span class="spinner"></span>
+                    <span id="loading-text">Connecting…</span>
+                    <div id="loading-retry" class="veil-retry" hidden>
+                      <p id="loading-error"></p>
+                      <button type="button" id="btn-retry" class="cta">Retry connection</button>
+                    </div>
+                  </div>
+                  <div id="compare-overlay" class="veil" hidden>
+                    <span class="spinner"></span>
+                    <span>Comparing revisions…</span>
+                  </div>
+                </div>
+                <footer class="statusbar"><span id="status">Starting</span></footer>
+              </section>
+            </div>
+          </section>
+
+          <!-- ------------------------------------------------------------ Change orders -->
+          <section id="page-changes" class="page">
+            <h1>Change orders</h1>
+            <p class="page-intro">Created by submitting a variation from the drawing workflow. Rasterex supplies the measurement; the host owns the record.</p>
+            <div id="changes-list" class="line empty">No change orders submitted yet.</div>
+          </section>
+
+          <!-- ------------------------------------------------------------- Reports -->
+          <section id="page-reports" class="page">
+            <h1>Reports</h1>
+            <p class="page-intro">Aggregated from submitted change orders.</p>
+            <div id="reports-body" class="line empty">Nothing to report yet.</div>
+          </section>
+
+          <!-- ------------------------------------------------------------ Settings -->
+          <section id="page-settings" class="page">
+            <h1>Settings</h1>
+            <div class="card-list">
+              <div class="project-card is-static">
+                <strong>Organization</strong>
+                <span>Acme Construction</span>
+              </div>
+              <div class="project-card is-static">
+                <strong>Rasterex connection</strong>
+                <span id="settings-connection">Not connected</span>
+              </div>
+              <div class="project-card is-static">
+                <strong>Viewer URL</strong>
+                <span id="settings-viewer-url">—</span>
+              </div>
+            </div>
+            <button type="button" id="btn-settings-retry" class="cta" disabled>Retry connection</button>
+          </section>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

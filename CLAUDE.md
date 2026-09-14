@@ -187,3 +187,20 @@ When building out examples, if you discover a protocol bug, API inconsistency, o
       }
     });
     ```
+
+### 002 Confirmed Scale's `metricUnit` Is Not a Reliable Guarantee of Reported Dimension Units
+*   **Domain:** `viewer.measurements.scale`, `viewer.annotations` (`createdWithDetail`)
+*   **Description:** Confirming a scale with `metric: 1, metricUnit: "Meter"` (the exact payload recommended in issue 001) does not guarantee that subsequent measurement events report their `DimText`/`DimLength` in metres. Observed on the sandbox Canvas: an identical on-screen measurement returned `"13.96 m"` in one session and `"13962.41 mm"` in another, with no change to the scale payload's `metricUnit` value. The unit suffix embedded in the dimension string is the only reliable source of truth for what was actually returned — it cannot be assumed to match the `metricUnit` most recently confirmed.
+*   **Consequence:** Any host code that reads the leading number out of a measurement string and treats it as being in the unit it expects (e.g., to pre-fill a quantity field or multiply by a unit rate) can silently be wrong by a factor of 1000 (mm vs. m) or 1,000,000 (mm² vs. m²) and produce a wildly incorrect commercial figure without any error being raised.
+*   **Workaround / Best Practice:** Parse the unit suffix out of the measurement string alongside the number, and only use the value after converting it against that parsed unit — never assume it matches what was requested when the scale was confirmed. Refuse to auto-fill/derive a figure when the parsed unit isn't one you can convert with confidence:
+    ```typescript
+    const LENGTH_TO_METRES: Record<string, number> = { mm: 0.001, cm: 0.01, m: 1 };
+
+    function toMetres(measurementText: string): number | null {
+      const match = measurementText.match(/(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)?/);
+      if (!match) return null;
+      const unit = (match[2] ?? "").toLowerCase();
+      if (!(unit in LENGTH_TO_METRES)) return null; // don't guess
+      return Number(match[1]) * LENGTH_TO_METRES[unit];
+    }
+    ```

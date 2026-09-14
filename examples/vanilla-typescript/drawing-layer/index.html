@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The drawing layer — a live example</title>
+<meta name="description" content="A working example of Rasterex Canvas embedded in an asset management platform, through the @rasterex/viewer npm package.">
+</head>
+<body>
+
+<!-- ======== our own strip — deliberately not the host application ======== -->
+<div class="demoframe">
+  <div class="demo-brand">
+    <svg class="lg" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="22" rx="3" fill="#4c9bf0"/>
+      <path d="M6 18V6h5.2a3.4 3.4 0 0 1 0 6.8H8.7L13 18" fill="none" stroke="#0b1119"
+            stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div><b>Rasterex</b><span>the drawing layer, running inside a host system</span></div>
+  </div>
+
+  <div class="prov-legend" role="note">
+    <span class="prov engine">ENGINE</span><span class="pl">read from the drawing by Rasterex</span>
+    <span class="prov host">HOST</span><span class="pl">the host system's own records</span>
+  </div>
+
+  <div class="sp"></div>
+  <span class="connchip" id="connchip" data-state="off">Canvas not connected</span>
+  <button class="demobtn" id="reset">Reset</button>
+  <button class="demobtn" id="dtoggle" aria-expanded="false" aria-controls="drawer">
+    Under the hood <span class="cnt" id="logn">0</span>
+  </button>
+</div>
+
+<!-- ======== the host application — a stand-in, deliberately generic ======== -->
+<div class="bc">
+
+  <aside class="rail" aria-label="Sections">
+    <div class="rail-brand">
+      <span class="hb-mark" aria-hidden="true"></span>
+      <div class="rail-name"><b>Asset Platform</b><span>stand-in for your system</span></div>
+    </div>
+    <nav class="bc-nav" aria-label="Main">
+      <button class="navitem on" data-view="assets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5v9L12 24l-9-5.5z" transform="scale(1 .82) translate(0 2)"/></svg>
+        <span>Assets</span></button>
+      <button class="navitem" data-view="workorders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <span>Work Orders</span></button>
+      <button class="navitem" data-view="changes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5L20 8.5a2.1 2.1 0 0 0-3-3L5.5 17z"/><path d="M14 6.5 17.5 10"/></svg>
+        <span>Changes</span></button>
+      <button class="navitem" data-view="maintenance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></svg>
+        <span>History</span></button>
+    </nav>
+    <div class="rail-user">
+      <div class="av">MK</div>
+      <div class="t"><b>Northfield Facilities</b><span>Maintenance planner</span></div>
+    </div>
+  </aside>
+
+  <div class="bc-page">
+
+    <div class="bc-titlerow">
+      <div class="titleline">
+        <h1 id="pagetitle">Asset Drawing Explorer</h1>
+        <div class="sp"></div>
+        <div class="crumb" id="crumb"></div>
+      </div>
+    </div>
+
+    <div class="bc-actionbar" id="actionbar">
+      <button class="act pri" id="a-open">Open drawing</button>
+      <button class="act" id="a-link" disabled>Link drawing</button>
+      <button class="act" id="a-newwo" disabled>New work order</button>
+      <span class="actdiv"></span>
+      <button class="act ghost" id="a-setup">Link setup</button>
+      <button class="act ghost" id="a-markup" disabled>Markups</button>
+      <button class="act ghost" id="a-excel" disabled>Export CSV</button>
+      <div class="sp"></div>
+      <button class="act ghost" id="a-about">About Rasterex</button>
+      <button class="act ghost" id="a-arch">How it works</button>
+    </div>
+
+    <div class="bc-notify" id="notify"></div>
+
+    <div class="bc-body" id="bcbody">
+
+      <section class="part listpart">
+        <div class="part-head">
+          <h2>Asset hierarchy</h2>
+          <span class="prov engine" title="every row here came from the engine">ENGINE</span>
+          <span class="cnt" id="listcnt"></span>
+          <div class="sp"></div>
+        </div>
+        <div class="part-body" id="listbody"></div>
+        <p class="hostprov" id="hostprov"></p>
+        <!-- The walkthrough lives at the foot of this column, not over the drawing:
+             the canvas is the thing the visitor came to look at. -->
+        <aside class="tour" id="tour" aria-label="Guided walkthrough"></aside>
+      </section>
+
+      <section class="part addin">
+        <div class="addin-head">
+          <h2>Drawing</h2>
+          <span class="meta" id="dwgmeta">No document open</span>
+          <span class="badge grey" id="modechip">Canvas not connected</span>
+          <div class="sp"></div>
+          <div class="cvtools" role="group" aria-label="Canvas tools">
+            <button class="cvtool" data-act="SELECT" aria-pressed="true" disabled>Select</button>
+            <span class="cvdiv"></span>
+            <button class="cvtool" data-act="SHAPE_RECTANGLE" data-group="annotation" disabled title="Rectangle">Rect</button>
+            <button class="cvtool" data-act="SHAPE_ELLIPSE" data-group="annotation" disabled title="Ellipse">Ellipse</button>
+            <button class="cvtool" data-act="SHAPE_CLOUD" data-group="annotation" disabled title="Revision cloud">Cloud</button>
+            <button class="cvtool" data-act="ARROW_FILLED_SINGLE_END" data-group="annotation" disabled title="Arrow">Arrow</button>
+            <button class="cvtool" data-act="PAINT_FREEHAND" data-group="annotation" disabled title="Freehand">Draw</button>
+            <button class="cvtool" data-act="TEXT" data-group="annotation" disabled title="Text">Text</button>
+            <button class="cvtool" data-act="CALLOUT" data-group="annotation" disabled title="Callout">Callout</button>
+            <button class="cvtool" data-act="NOTE" data-group="annotation" disabled title="Sticky note">Note</button>
+            <span class="cvdiv"></span>
+            <button class="cvtool" data-act="MEASURE_LENGTH" data-group="measurement" disabled title="Measure length">Length</button>
+            <button class="cvtool" data-act="MEASURE_PATH" data-group="measurement" disabled title="Measure a path">Path</button>
+            <button class="cvtool" data-act="MEASURE_AREA" data-group="measurement" disabled title="Measure area">Area</button>
+            <span class="cvdiv"></span>
+            <button class="cvtool" id="t-style" disabled title="Markup colour and line width">Style</button>
+            <button class="cvtool" id="t-scale" disabled title="Set or calibrate the drawing scale">
+              Scale <span class="scalechip" id="scalechip">not set</span></button>
+          </div>
+        </div>
+        <div class="addinwrap">
+          <!-- @rasterex/viewer creates and owns its iframe inside this element.
+               Nothing else ever draws here. -->
+          <div id="canvasHost" class="canvashost"></div>
+          <div id="canvasEmpty" class="canvasempty"></div>
+        </div>
+        <div class="addin-foot">
+          <span id="footprov">Everything inside this frame is the package. Everything outside it is
+            your application.</span>
+          <div class="sp"></div>
+          <span id="addinhint" class="mono">@rasterex/viewer</span>
+        </div>
+      </section>
+
+      <aside class="part factbox">
+        <div class="fb-head"><h2 id="fbtitle">Drawing Link</h2>
+          <div class="sp"></div>
+        </div>
+        <div class="cues">
+          <div class="cue"><div class="v" id="cue-ok">&mdash;</div><div class="l">Linked to asset</div></div>
+          <div class="cue amber"><div class="v" id="cue-un">&mdash;</div><div class="l">Unresolved tags</div></div>
+        </div>
+        <div class="part-body" id="fbbody"></div>
+      </aside>
+
+    </div>
+
+    <!-- host-side pages: Work Orders / Maintenance / Requests / Inventory / Setup.
+         Everything rendered in here is HOST data — the engine is not consulted. -->
+    <div class="hostview" id="hostview"></div>
+
+  </div>
+</div>
+
+<!-- ======== under the hood ======== -->
+<div class="drawer" id="drawer" role="region" aria-label="Under the hood">
+  <div class="dh">
+    <h2>Under the hood</h2>
+    <div class="dtabs" role="group">
+      <button class="dtab" data-pane="trace" aria-pressed="true">Call trace</button>
+      <button class="dtab" data-pane="contract" aria-pressed="false">What is real</button>
+      <button class="dtab" data-pane="deploy" aria-pressed="false">Deployment</button>
+    </div>
+    <div class="sp"></div>
+    <button class="dclose" id="dclose" aria-label="Close">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="db">
+    <div class="pane on" data-pane="trace"><div class="log" id="log"></div></div>
+
+    <div class="pane" data-pane="contract">
+      <div class="cards">
+        <div class="card">
+          <span class="eye">Engine</span>
+          <h4>Everything under an ENGINE chip</h4>
+          <p>Block list, the <code>hasAttribute</code> flag, attribute names and values, block
+             insert points, markup guids and markup inventory. Each one is the return value of a
+             call you can see in the trace, timed and counted.</p>
+          <div class="vd g">Real &mdash; or absent. There is no substitute value.</div>
+        </div>
+        <div class="card">
+          <span class="eye">Host</span>
+          <h4>Everything under a HOST chip</h4>
+          <p>The asset register, work orders and the stored tag&rarr;asset links. Here they live in
+             memory behind one <code>HostAdapter</code> interface; in your product they are your
+             own tables. Load your own register from CSV under Link Setup.</p>
+          <div class="vd a">Stand-in &mdash; and labelled everywhere it appears.</div>
+        </div>
+        <div class="card">
+          <span class="eye">Not here</span>
+          <h4>What this build does not claim</h4>
+          <p>No pre-computed counts and no drawn-in illustration: the sample is a real DXF, opened
+             through <code>documents.openFile()</code> exactly like a file you upload. Revision
+             compare is not wired here, so it is not shown. If the Canvas is unreachable the page
+             says so and stays empty rather than falling back to anything.</p>
+          <div class="vd r">Absent on purpose.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="deploy">
+      <div class="cards">
+        <div class="card">
+          <span class="eye">Hop 1</span>
+          <h4>Your page &rarr; the package</h4>
+          <p>The shell around the drawing is a stand-in. In your product this is your own page,
+             importing <code>@rasterex/viewer</code> like any other npm dependency and calling it
+             from a single file.</p>
+        </div>
+        <div class="card">
+          <span class="eye">Hop 2</span>
+          <h4>the package &rarr; Canvas</h4>
+          <p><code>@rasterex/viewer</code> creates the iframe and speaks a documented PostMessage
+             protocol to the Canvas at <code id="deploy-url">&mdash;</code>. The version handshake
+             and a compatibility verdict come back from <code>getInfo()</code>.</p>
+        </div>
+        <div class="card">
+          <span class="eye">Hop 3</span>
+          <h4>Canvas &rarr; your engine</h4>
+          <p>This demo points at our evaluation sandbox. In production the Canvas and the engine run
+             on your own host, inside your customer's network — only <code>viewerUrl</code>
+             changes. Nothing here assumes the sandbox.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="filepick" class="hidden" accept=".dwg,.dxf,.pdf,.dgn,.ifc,.tif,.tiff,.png,.jpg,.jpeg">
+<div class="ovl" id="ovl" hidden></div>
+
+<!-- The opening chooser lives at body level, not inside the asset column: the
+     column is hidden on the host pages, and a fixed panel inside a hidden
+     subtree is still hidden — which left the scrim up with nothing on it. -->
+<div class="chooser-host" id="chooser" hidden></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
