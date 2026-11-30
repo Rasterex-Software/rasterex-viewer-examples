@@ -1,0 +1,83 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600&display=swap");
+
+:root {
+  font-family: Outfit, system-ui, sans-serif;
+  color-scheme: dark;
+  color: #e2e8f0;
+  background: #080c14;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.workspace {
+  display: grid;
+  grid-template-rows: auto auto minmax(360px, 1fr) auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+header, .tools, footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: #0f172a;
+}
+
+header, .tools { border-bottom: 1px solid #334155; }
+footer { border-top: 1px solid #334155; }
+h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+header span, .group-label { color: #b6c3d6; font-size: .875rem; }
+header span { margin-left: auto; }
+
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.group-label { margin-right: 4px; }
+
+button {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: inherit;
+  background: #1e293b;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled), button[aria-pressed="true"] {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+  color: #fff;
+}
+
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+.stage { position: relative; min-height: 360px; }
+.viewer { position: absolute; inset: 0; }
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #080c14e8;
+}
+.loading[hidden] { display: none; }
+footer { justify-content: space-between; font-size: .875rem; }
+footer p { margin: 0; font-family: "JetBrains Mono", monospace; }
+footer a { color: #93c5fd; }
+
+@media (max-width: 600px) {
+  header, .tools, footer { padding: 9px 12px; }
+  .tools { gap: 8px; }
+  .tool-group { width: 100%; }
+  header span { margin-left: 0; }
+}

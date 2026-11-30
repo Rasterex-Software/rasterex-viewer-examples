@@ -16,7 +16,8 @@ export default defineConfig({
         "04-layers-blocks": resolve(__dirname, "examples/vanilla-typescript/04-cad-layers-and-blocks/index.html"),
         "05-compare-align": resolve(__dirname, "examples/vanilla-typescript/05-compare-and-align/index.html"),
         "06-annotations-mgmt": resolve(__dirname, "examples/vanilla-typescript/06-annotations-management/index.html"),
-        "07-styling-override": resolve(__dirname, "examples/vanilla-typescript/07-styling-and-properties/index.html")
+        "07-styling-override": resolve(__dirname, "examples/vanilla-typescript/07-styling-and-properties/index.html"),
+        "10-print-and-annotations": resolve(__dirname, "examples/vanilla-typescript/10-print-portion-and-modern-annotations/index.html")
       }
     }
   }

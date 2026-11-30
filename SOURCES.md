@@ -125,3 +125,19 @@ result. Link the finding from the relevant page in `docs/`.
 Do not treat old examples, unverified copied snippets, or inferred payload
 shapes as sources. A topic remains a research guide in `docs/INDEX.md` until
 its contract is supported by this register.
+
+## Print Portion and Modern Annotations
+
+- `SDK-PRINT-MODERN` refers to the published `@rasterex/viewer@2.2.10` declarations
+  and implementations for `ToolsApi.startPrintPortion`,
+  `StylesApi.setMeasurementAppearance`, and `CountApi`. The four runnable
+  projects pin this version in their lockfiles. Each project's installed
+  SDK exposes these APIs under `node_modules/@rasterex/viewer/dist/`.
+- The [workflow page](docs/annotations/print-portion-and-modern.md) links the
+  runnable examples and records the feature checks.
+- Browser verification on 2026-11-30 used local Canvas and the published
+  SDK. Each framework opened the workshop plan, placed and finished a Count
+  marker, switched to Modern, and started and cancelled Print Portion.
+  Vanilla TypeScript also opened the native Print preview and returned to
+  Legacy. Its default hosted viewer opened the same sample and enabled all
+  three controls.

@@ -12,6 +12,7 @@ IDs refer to the repository-wide [SOURCES.md](../SOURCES.md) register.
 | [Compare and align](compare-and-align/README.md) | Verified (`COMPARE-001`, `EXAMPLE-005`, `REVIEW-005`) | [Vanilla TypeScript 05](../examples/vanilla-typescript/05-compare-and-align/) |
 | [Takeoff](takeoff/README.md) | Research guide | [Vanilla TypeScript 03](../examples/vanilla-typescript/03-measurement-calibration/) for the verified scale prerequisite |
 | [Annotations](annotations/README.md) | Research guide | [Vanilla TypeScript 06](../examples/vanilla-typescript/06-annotations-management/) |
+| [Print Portion and Modern Annotations](annotations/print-portion-and-modern.md) | Published SDK contract (`SDK-PRINT-MODERN`) | [All four frameworks](../README.md#print-portion-and-modern-annotations) |
 | [Events](events/README.md) | Research guide | The example owning the event domain |
 | [Persistence](persistence/README.md) | Research guide | [Vanilla TypeScript 03](../examples/vanilla-typescript/03-measurement-calibration/) for confirmed-scale state |
 | [Snapping](snapping/README.md) | Research guide | No verified example yet |
