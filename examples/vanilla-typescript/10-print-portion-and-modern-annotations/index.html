@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Print Portion &amp; Modern Annotations</title>
+  </head>
+  <body>
+    <main class="workspace">
+  <header><h1>Print Portion &amp; Modern Annotations</h1><span>Workshop floor plan</span></header>
+  <nav class="tools" aria-label="Viewer tools">
+    <div class="tool-group" role="group" aria-label="Annotation appearance">
+      <span class="group-label">Appearance</span>
+      <button type="button" id="legacy" disabled aria-pressed="true">Legacy</button>
+      <button type="button" id="modern" disabled aria-pressed="false">Modern</button>
+    </div>
+    <div class="tool-group" role="group" aria-label="Count">
+      <button type="button" id="count" disabled>Start Count</button>
+    </div>
+    <div class="tool-group" role="group" aria-label="Print">
+      <button type="button" id="print" disabled>Print Portion</button>
+    </div>
+  </nav>
+  <section class="stage" aria-label="Drawing workspace">
+    <div class="viewer" id="viewer"></div>
+    <div class="loading" id="loading" aria-hidden="true">Loading workshop plan…</div>
+  </section>
+  <footer>
+    <p id="status" role="status">Connecting to Canvas…</p>
+    <a href="https://demo.rasterex.com/annotation-appearance">Compare appearances</a>
+    <a href="https://demo.rasterex.com/print-portion">Try Print Portion</a>
+  </footer>
+</main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -11,6 +11,19 @@ Runnable examples for integrating [`@rasterex/viewer`](https://www.npmjs.com/pac
 
 The root Vite app is an examples portal. It launches the Vanilla TypeScript collection; use the directories above to open the React, Angular, and Next.js implementations.
 
+## Print Portion and Modern Annotations
+
+Try both workflows in any of the four framework collections. Each project
+opens the workshop floor plan and lets you create a Count group, compare
+appearances, and print a selected area.
+
+- [Vanilla TypeScript](examples/vanilla-typescript/10-print-portion-and-modern-annotations/)
+- [React + Vite](examples/react-vite/10-print-portion-and-modern-annotations/)
+- [Angular](examples/angular/10-print-portion-and-modern-annotations/)
+- [Next.js](examples/next/10-print-portion-and-modern-annotations/)
+
+[Workflow and verification notes](docs/annotations/print-portion-and-modern.md)
+
 ## Run an example
 
 ```bash

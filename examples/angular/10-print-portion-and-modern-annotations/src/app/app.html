@@ -1,0 +1,31 @@
+@let current = state();
+@let unavailable = current.phase !== "ready" || current.pending;
+<main class="workspace">
+  <header><h1>Print Portion &amp; Modern Annotations</h1><span>Workshop floor plan</span></header>
+  <nav class="tools" aria-label="Viewer tools">
+    <div class="tool-group" role="group" aria-label="Annotation appearance">
+      <span class="group-label">Appearance</span>
+      <button type="button" [disabled]="unavailable || current.countActive || !current.appearanceAvailable"
+        [attr.aria-pressed]="current.mode === 'legacy'" (click)="controls?.setMode('legacy')">Legacy</button>
+      <button type="button" [disabled]="unavailable || current.countActive || !current.appearanceAvailable"
+        [attr.aria-pressed]="current.mode === 'modern'" (click)="controls?.setMode('modern')">Modern</button>
+    </div>
+    <div class="tool-group" role="group" aria-label="Count">
+      <button type="button" [disabled]="unavailable || !current.countAvailable"
+        (click)="controls?.toggleCount()">{{ current.countActive ? 'Finish Count' : 'Start Count' }}</button>
+    </div>
+    <div class="tool-group" role="group" aria-label="Print">
+      <button type="button" [disabled]="unavailable || current.countActive || !current.printAvailable"
+        (click)="controls?.printPortion()">Print Portion</button>
+    </div>
+  </nav>
+  <section class="stage" aria-label="Drawing workspace">
+    <div class="viewer" #viewer></div>
+    <div class="loading" [hidden]="current.phase !== 'loading'" aria-hidden="true">Loading workshop plan…</div>
+  </section>
+  <footer>
+    <p role="status">{{ current.message }}</p>
+    <a href="https://demo.rasterex.com/annotation-appearance">Compare appearances</a>
+    <a href="https://demo.rasterex.com/print-portion">Try Print Portion</a>
+  </footer>
+</main>
